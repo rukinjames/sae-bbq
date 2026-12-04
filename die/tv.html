@@ -153,6 +153,11 @@ body.ops{padding-bottom:40px}
 .chips button{border:1px solid var(--line);background:var(--pan2);border-radius:99px;padding:8px 14px;min-height:42px;font-weight:600;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .guide li{margin-bottom:8px}
+.swl{display:grid;gap:8px}.swg{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.swn{font-size:12px;color:var(--mute);font-weight:600}.swv{font-size:12px;color:var(--mute)}
+.sw{text-align:left;background:var(--pan);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px;padding:8px 10px;min-height:52px;line-height:1.2}
+.sw b{display:block;font-size:14px;overflow-wrap:anywhere}.sw small{display:block;font-size:11px;color:var(--mute)}
+.sw.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:#2a2412}.sw:disabled{opacity:.5}
 </style>
 <style>
 .ob{height:100vh;padding:2vh 2.2vw 1.6vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.8vh}
@@ -164,11 +169,16 @@ body.ops{padding-bottom:40px}
 .obb{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2vw;min-height:0}
 .obg,.oba{display:flex;flex-direction:column;gap:1.1vh;min-height:0;overflow:hidden}
 .obl{font-family:var(--fn);font-weight:800;font-size:2.6vh;color:var(--mute);text-transform:uppercase}
-.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.4vh 2.4vw;background:var(--pan);padding:1vh 1.2vw;border-left:.5vh solid var(--line)}
-.gr.live{border-left-color:var(--gold);background:#22201a}
-.gl{grid-column:1/-1;display:flex;justify-content:space-between;gap:1vw;font-size:1.7vh;color:var(--mute);line-height:1.2}.gl b{font-family:var(--fn);font-weight:800;font-size:1.9vh;text-transform:uppercase;color:var(--up)}.gr.live .gl b{color:var(--gold);animation:blink 1.4s infinite}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 6.2vw minmax(0,1fr);align-items:center;gap:1.2vw;background:linear-gradient(90deg,color-mix(in srgb,var(--A) 9%,var(--pan)) 0%,var(--pan) 38%,var(--pan) 62%,color-mix(in srgb,var(--B) 9%,var(--pan)) 100%);padding:1.1vh 1.2vw;border:1px solid var(--line)}
+.gr.live{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 3vh rgba(217,169,58,.18)}
+.vsx{display:flex;flex-direction:column;align-items:center;line-height:1}
+.vsx b{font-family:var(--fn);font-weight:900;font-size:2.1vh;color:var(--ink);text-transform:uppercase;white-space:nowrap}
+.vsx span{font-family:var(--fn);font-weight:800;font-size:1.7vh;color:var(--mute);text-transform:uppercase;margin-top:.4vh}
+.gr.live .vsx span{color:var(--gold);animation:blink 1.4s infinite}
 .os2{display:flex;align-items:center;justify-content:space-between;gap:1vw;min-width:0}
-.os2 .nm{font-weight:800;font-stretch:80%;font-size:3vh;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os2 .tm{display:flex;flex-direction:column;min-width:0;line-height:1.1}.os2.r .tm{text-align:right;align-items:flex-end}
+.os2 .nm{font-family:var(--fn);font-weight:900;font-size:3.3vh;color:var(--c);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.os2 .pp{font-size:1.65vh;color:#c9c5d2;margin-top:.35vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .os2 .fl,.nr .fl{font-size:5vh;min-width:3.4em;color:var(--ink)}
 .fin{font-size:1.9vh;color:var(--mute);padding:.2vh 1.2vw}.fin b{font-family:var(--fn);color:var(--ink);text-transform:uppercase;margin-right:.6vw}
 .obp{background:var(--pan);padding:1.4vh 1.2vw;display:flex;flex-direction:column;gap:1vh}
@@ -177,7 +187,7 @@ body.ops{padding-bottom:40px}
 .obn{font-size:1.6vh;color:var(--mute)}
 .obf{text-align:center;font-size:2vh;color:var(--mute);border-top:2px solid var(--line);padding-top:1.2vh}
 body.tvm .tick{display:none}
-.gr.tt{padding:.5vh 1.2vw;gap:0 2.4vw}.gr.tt .gl{font-size:1.45vh}.gr.tt .gl b{font-size:1.6vh}.gr.tt .os2 .fl{font-size:3.9vh}.gr.tt .os2 .nm{font-size:2.5vh}.obg{gap:.8vh}
+.gr.tt{padding:.65vh 1.2vw}.gr.tt .os2 .fl{font-size:4.1vh}.gr.tt .os2 .nm{font-size:2.85vh}.gr.tt .os2 .pp{font-size:1.5vh;margin-top:.2vh}.obg{gap:.75vh}
 body.tvm .tvc{top:auto;bottom:1.2vh;left:1.2vw;transform:none}
 </style>
 <div id="root"></div>
@@ -464,8 +474,9 @@ function vTV(){
     <div class="obs r" style="--c:var(--B)"><span class="flaps">${digits(sc.B,'sb','var(--B)')}</span><span class="obt">${esc(B.name)}</span></div></header>`;
   const games=L.markets.filter(m=>m.kind==='match'&&(m.st==='open'||m.st==='locked')).sort((x,y)=>(y.st==='locked')-(x.st==='locked')||x.m.r-y.m.r||x.m.k-y.m.k).slice(0,8);
   const finals=MS.filter(m=>m.st==='done').sort((x,y)=>y.t-x.t).slice(0,games.length>6?0:games.length>4?1:2);
-  const side=(m,o)=>{const x=odds(m,o);return`<div class="os2" style="--c:${tc(o.team)}"><span class="nm">${esc(o.label)}</span>${flap('g'+m.id+o.id,fmtAO(x.v))}</div>`};
-  const tight=games.length>5;let rows=games.map(m=>`<div class="gr ${m.st==='locked'?'live':''} ${tight?'tt':''}"><div class="gl"><span>${esc(m.title.replace(' · ','  ·  '))}</span><b>${m.st==='locked'?'● On the table · locked':'Betting open'}</b></div>${side(m,m.outs[0])}${side(m,m.outs[1])}</div>`).join('');
+  const side=(m,o,r)=>{const x=odds(m,o),d=duo(o.id);const L2=o.label.length,fz=L2>24?'style="font-size:'+(tight?2.2:2.5)+'vh"':L2>19?'style="font-size:'+(tight?2.5:2.8)+'vh"':'';const info=`<div class="tm"><span class="nm" ${fz}>${esc(o.label)}</span><span class="pp">${esc(d&&d.p.length?d.p.join(' · '):'')}</span></div>`;const f=flap('g'+m.id+o.id,fmtAO(x.v));return`<div class="os2 ${r?'r':''}" style="--c:${tc(o.team)}">${r?f+info:info+f}</div>`};
+  const tight=games.length>5;let rows=games.map(m=>{const rn=SB.roundName(m.m.r,MR);const tag=rn==='Final'?'Final':rn==='Semifinal'?'Semi '+(m.m.k+1):rn==='Quarterfinal'?'QF '+(m.m.k+1):'Game '+(m.m.k+1);
+    return`<div class="gr ${m.st==='locked'?'live':''} ${tight?'tt':''}">${side(m,m.outs[0],false)}<div class="vsx"><b>${esc(tag)}</b><span>${m.st==='locked'?'LIVE':'vs'}</span></div>${side(m,m.outs[1],true)}</div>`}).join('');
   if(!rows)rows=`<div class="tvmsg">${S.base.length?'Next games open soon':'Game odds post when the bracket is drawn'}</div>`;
   rows+=finals.map(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);return`<div class="fin"><b>Final</b> <span style="color:${tc(w.team)}">${esc(w.name)}</span> beat ${esc(l.name)}</div>`}).join('');
   const team=L.by.team,champ=L.by.champ;
@@ -611,6 +622,18 @@ function csv(){const ev=events();const q=v=>`"${String(v==null?'':v).replace(/"/
   return['time,type,who,what,cash,box_after,entered_by'].concat(ev.map(e=>[new Date(e.t).toLocaleString(),e.type,e.who,e.what,e.amt==null?'':e.amt,e.amt==null?'':e.box,e.by||''].map(q).join(','))).join('\n')}
 
 /* setup */
+let swapSel=null;
+function matchupEditor(){const r1=MS.filter(m=>m.r===1);if(!r1.length)return'';
+  const slot=(m,pos)=>{const id=pos==='a'?m.a:m.b;const d=duo(id);const locked=m.st==='live'||m.st==='done';const key=m.k+'|'+pos;const on=swapSel===key;
+    return`<button class="sw ${on?'on':''}" ${locked?'disabled':`data-sw="${key}"`} style="--c:${tc(d&&d.team)}"><b>${esc(d?d.name:'bye')}</b><small>${esc(d?d.p.join(' & '):'')}</small></button>`};
+  return`<h2>Matchups</h2><p class="mu">${swapSel?'<b style="color:var(--gold)">Now tap the team to swap it with.</b>':'Tap a team, then tap another team, and they trade places. Games that already started are locked.'}</p>
+  <div class="swl">${r1.map(m=>`<div class="swg"><span class="swn">Game ${m.k+1}${m.st==='live'?' · live':m.st==='done'?' · done':''}</span>${slot(m,'a')}<span class="swv">vs</span>${slot(m,'b')}</div>`).join('')}</div>${swapSel?'<button class="btn sm ghost" data-swcancel style="margin-top:8px">Cancel swap</button>':''}`}
+function doSwap(k1,p1,k2,p2){const base=S.base.map(m=>Object.assign({},m));const g1=base.find(m=>m.r===1&&m.k===k1),g2=base.find(m=>m.r===1&&m.k===k2);if(!g1||!g2)return;
+  const v1=g1[p1],v2=g2[p2];if(v1===v2)return;g1[p1]=v2;g2[p2]=v1;
+  const names=[duo(v1),duo(v2)].map(d=>d?d.name:'bye');
+  const hit=new Set(['m:'+g1.id,'m:'+g2.id]);const nb=BETS.filter(b=>hit.has(b.m)&&!b.cancel).length;
+  const run=()=>{write('state/main',Object.assign({},S,{base}));logIt(`Swapped ${names[0]} and ${names[1]} in the bracket`);toast(`Swapped ${names[0]} and ${names[1]}`)};
+  nb?confirmBox('Swap them?',`${nb} bet${nb>1?'s are':' is'} riding on ${k1===k2?'this game':'these games'}. Any bet on a team that leaves its game gets refunded and shows up on Pay out.`,'Swap anyway',run,true):run()}
 function vMore(){const c=S.cfg,started=MS.some(m=>m.st==='live'||m.st==='done'),hasMatchBets=BETS.some(b=>b.m.startsWith('m:')&&!b.cancel);
   const dl=t=>S.duos.filter(d=>d.team===t).map(d=>d.p.length?d.name+': '+d.p.join(' & '):d.name).join('\n');
   const n=S.duos.length,byes=n<2?0:Math.pow(2,Math.ceil(Math.log2(n)))-n;
@@ -623,6 +646,7 @@ function vMore(){const c=S.cfg,started=MS.some(m=>m.st==='live'||m.st==='done'),
   <div class="g2"><div class="fld"><label for="f-da">${esc(c.A.name)} (${S.duos.filter(d=>d.team==='A').length})</label><textarea id="f-da" ${started?'disabled':''}>${esc(dl('A'))}</textarea></div><div class="fld"><label for="f-db">${esc(c.B.name)} (${S.duos.filter(d=>d.team==='B').length})</label><textarea id="f-db" ${started?'disabled':''}>${esc(dl('B'))}</textarea></div></div>
   <div class="row"><button class="btn go" data-saveduos ${started?'disabled':''}>Save teams</button><button class="btn" data-shuf ${started||n<2?'disabled':''}>Shuffle sides</button></div>
   <h2>Bracket</h2><p class="mu">${n} duos. ${byes?`${byes} duo${byes>1?'s get':' gets'} a bye into round two.`:'No byes needed.'} Round one pits ${esc(c.A.name)} against ${esc(c.B.name)} wherever it can. Wins are worth ${c.pts[0]} point early, ${c.pts[1]} in the semis and ${c.pts[2]} in the final.</p>
+  ${S.base.length?matchupEditor():''}
   <button class="btn ${S.base.length?'':'go'} big" data-draw ${started||n<2?'disabled':''}>${S.base.length?'Redraw bracket':'Draw bracket'}</button>${hasMatchBets&&!started?'<p class="mu" style="font-size:13px">Redrawing refunds bets on the current games.</p>':''}
   <h2>Prop bets</h2><p class="mu">Side bets anyone can make, like "Does the final go to overtime?"</p>
   <div class="fld"><input id="pt" placeholder="Question"></div><div class="fld"><textarea id="po" style="min-height:90px" placeholder="Answers, one per line">Yes\nNo</textarea></div><button class="btn" data-addprop>Add prop</button>
@@ -635,6 +659,8 @@ function vMore(){const c=S.cfg,started=MS.some(m=>m.st==='live'||m.st==='done'),
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('#sheet')||t.closest('#modal')||t.closest('#toast'))return;const d=t.dataset;
   if(d.pin!==undefined)return tryPin();
   if(d.setpin!==undefined){const v=$('#np').value.trim();if(!/^[0-9]{4,8}$/.test(v))return toast('PIN must be 4 to 8 digits');return db.rpc('die_set_pin',{p_old:PIN,p_new:v}).then(ok=>{if(ok){PIN=v;ls.set('die4-pin',v);$('#np').value='';toast('PIN changed. Tell your helpers.')}else toast('Could not change it')},e=>toast(e.message))}
+  if(d.sw){const[k,p]=d.sw.split('|');if(!swapSel){swapSel=d.sw;lastHTML='';return render()}const[k0,p0]=swapSel.split('|');swapSel=null;lastHTML='';render();if(swapSel!==d.sw&&!(k0===k&&p0===p))doSwap(+k0,p0,+k,p);return}
+  if(d.swcancel!==undefined){swapSel=null;lastHTML='';return render()}
   if(d.saveln){const mid=d.saveln,ln={};let bad=false;document.querySelectorAll(`[data-ln^="${CSS.escape(mid)}|"]`).forEach(inp=>{const raw=inp.value.trim().replace('−','-');if(!raw)return;const v=/^even$/i.test(raw)?100:+raw;if(!isFinite(v)||Math.abs(v)<100)bad=true;else ln[inp.dataset.ln.split('|')[1]]=Math.round(v)});
     if(bad)return toast('Odds look like +150 or −200 (at least 100 either way)');document.activeElement.blur();
     const lines=Object.assign({},S.lines,{[mid]:ln});write('state/main',Object.assign({},S,{lines}));logIt('Set opening odds for '+L.by[mid].title);return toast('Opening odds saved')}
