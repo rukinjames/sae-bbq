@@ -401,11 +401,13 @@ function chg(m,oid){const h=SB.history(m,BETS),o=SB.priceAt(h,Date.now()-15*6000
 
 /* American odds. Before both sides have money the opening line shows; after that the odds come from the pot. */
 const AO=dec=>{if(!dec||dec<=1.0001)return null;let v=dec>=2?(dec-1)*100:-100/(dec-1);v=Math.round(v/5)*5;if(Math.abs(v)===100)v=100;return v};
+const amP=p=>{if(Math.abs(p-.5)<.012)return 100;const r=v=>Math.abs(v)>=1000?Math.round(v/50)*50:Math.round(v/5)*5;return p>.5?-r(100*p/(1-p)):Math.min(10000,r(100*(1-p)/p))};
 const fmtAO=v=>v==null?'—':v===100?'EVEN':(v>0?'+':'−')+Math.abs(v);
 const winOn=(v,stake)=>v==null?0:v>0?stake*v/100:stake*100/Math.abs(v);
 function odds(m,o){const P=L.pool(m.id),q=P.p[o.id];
   if(!P.thin&&q.dec)return{v:AO(q.dec),open:false};
   const ln=(S.lines||{})[m.id];if(ln&&ln[o.id]!=null&&isFinite(+ln[o.id]))return{v:+ln[o.id],open:true};
+  if(m.kind==='match'&&S.ratings){const ra=S.ratings[m.outs[0].id],rb=S.ratings[m.outs[1].id];if(ra!=null&&rb!=null){const pa=1/(1+Math.pow(10,-(ra-rb)/45)),p=o.id===m.outs[0].id?pa:1-pa;return{v:amP(p),open:true}}}
   return{v:m.outs.length===2?100:Math.round((m.outs.length-1)*100/5)*5,open:true}}
 /* ---------- routing ---------- */
 let view=(location.hash||'').slice(1)||'bets';
