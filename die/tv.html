@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Night · TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE a basement sportsbook that takes itself seriously: loud on the TV, calm and exact at the table
+   IDEA an airport split-flap board crossed with a bookie's cash ledger
+   PICTURE the TV wall: bracket, the game on the table with its price chart, money board, ticker
+   COLOUR and TYPE graphite ground, warm white, SAE old gold for live, Guards blue, Robbers orange; Big Shoulders numbers, Archivo text
+   LAYOUT TV is one fixed 16:9 screen; the phone is one calm column with a bottom bar */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#131317;--pan:#1b1b21;--pan2:#24242c;--line:#30303a;--ink:#f3f0e8;--mute:#9d9aa6;--gold:#d9a93a;--A:#5b8def;--B:#f2673a;--up:#45c97e;--dn:#ef5b5b;--fn:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--ft:Archivo,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ft);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.n{font-family:var(--fn);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mute)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@keyframes flip{0%{transform:perspective(400px) rotateX(-80deg);opacity:.3}100%{transform:none;opacity:1}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes tape{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.tick{position:fixed;left:0;right:0;bottom:0;z-index:6;height:44px;background:#0b0b0e;border-top:2px solid var(--gold);overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.tick .run{display:inline-flex;flex:none;animation:tape 60s linear infinite}
+.tick .it{flex:none;display:inline-flex;align-items:center;gap:.5em;padding:0 1.6em;font-family:var(--fn);font-weight:700;font-size:20px;text-transform:uppercase;border-right:1px solid #2a2a33}
+.tick .it i{width:.55em;height:.55em;border-radius:50%;background:var(--c);flex:none}
+.tick .it b{color:var(--gold);font-weight:800}.tick .it em{font-style:normal;color:var(--up)}.tick .it s{text-decoration:none;color:var(--mute)}
+body.ops .tick{display:none}
+</style>
+<div class="tick" id="tick" aria-label="Latest action"></div>
+
+<style>
+body.tvm{overflow:hidden}
+body.tvm .tick{height:6vh}body.tvm .tick .it{font-size:2.7vh}
+.tv{height:100vh;padding:1.6vh 1.6vw 7.4vh;display:grid;grid-template-rows:auto minmax(0,1fr) 24vh;gap:1.3vh}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vw}
+.sd{display:flex;align-items:center;gap:1.2vw}.sd.r{flex-direction:row-reverse;text-align:right}
+.sd .tn{font-family:var(--fn);font-weight:900;font-size:6.4vh;line-height:.9;color:var(--c);text-transform:uppercase}
+.sd .al{font-size:1.7vh;color:var(--mute);margin-top:.4vh}
+.flaps{display:flex;gap:.35vw}
+.fl{position:relative;display:inline-grid;place-items:center;min-width:.78em;padding:0 .08em;background:#24242c;border-radius:.09em;font-family:var(--fn);font-weight:900;line-height:1.02;color:var(--c,var(--ink));box-shadow:inset 0 -.04em 0 #17171c}
+.fl::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0e0e12}
+.fl.fx>span{display:block;animation:flip .5s ease-out}
+.sb .fl{font-size:9vh}
+.mid{text-align:center}.mid .wm{font-family:var(--fn);font-weight:900;font-size:5vh;line-height:1;letter-spacing:.02em}.mid .wm b{color:var(--gold)}
+.mid .stl{font-size:1.9vh;color:var(--mute);margin-top:.5vh}
+.r2{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1.2vw;min-height:0}
+.r3{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);gap:1.2vw;min-height:0}
+.pn{background:var(--pan);border-top:3px solid var(--line);padding:1.2vh 1vw;display:flex;flex-direction:column;gap:.9vh;min-height:0;overflow:hidden}
+.pn.hot{border-top-color:var(--gold)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;font-family:var(--fn);font-weight:800;font-size:2.3vh;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.ph b{color:var(--ink)}.ph .lv{color:var(--gold);animation:blink 1.4s infinite}
+.bkw{position:relative;flex:1;min-height:0}
+.bk{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.9vw}.bk>.bc.o1{grid-column:span 1}
+.bc{display:grid;grid-template-rows:2.2vh minmax(0,1fr);min-height:0}
+.bc .rh{font-family:var(--fn);font-weight:800;font-size:1.6vh;color:var(--mute);text-align:center;text-transform:uppercase}
+.bs{display:grid;grid-auto-rows:minmax(0,1fr);min-height:0}
+.bs>div{display:flex;align-items:center;min-height:0}
+.bm{width:100%;background:var(--pan2);border:1px solid var(--line);position:relative;z-index:1}
+.bm.live{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.bm.fin{border-color:#4a4a56}
+.bl{display:flex;align-items:center;gap:.4vw;padding:.35vh .45vw;font-stretch:72%;font-weight:600;font-size:1.65vh;line-height:1.2;white-space:nowrap}
+.bl+.bl{border-top:1px solid var(--line)}
+.bl i{width:.5vh;height:1.8vh;background:var(--c);flex:none}
+.bl span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.bl b{font-family:var(--fn);font-weight:800;font-size:1.8vh;color:var(--c)}
+.bl.w{font-weight:800;color:#fff}.bl.l{color:#6c6a74}.bl.l i{opacity:.35}.bl.t{color:#5e5c66}
+.bm .tag{position:absolute;top:-1.15vh;right:.4vw;font-family:var(--fn);font-weight:800;font-size:1.3vh;background:var(--gold);color:#17130a;padding:0 .4vw;line-height:1.5}
+.bkl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ott{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:1vh;flex:1;min-height:0}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.oo{border-left:.5vh solid var(--c);padding-left:.8vw;min-width:0}
+.oo .on{font-weight:800;font-stretch:80%;font-size:3vh;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oo .op{font-size:1.5vh;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oo .ox{display:flex;align-items:center;gap:.6vw;margin:.6vh 0 .2vh}.oo .ox .fl{font-size:7.4vh}
+.oo .cg{font-family:var(--fn);font-weight:800;font-size:2.4vh}
+.oo .oy{font-size:1.6vh;color:var(--mute)}
+.chart{position:relative;min-height:0}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.champ{flex:1;display:grid;place-items:center;text-align:center}
+.champ .cn{font-family:var(--fn);font-weight:900;font-size:8vh;line-height:1;color:var(--c)}
+.champ .cp{font-size:2.2vh;color:var(--mute)}
+.nw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4vh .8vw;align-items:center}
+.nw .fl{font-size:5vh}.nw .nm{font-family:var(--fn);font-weight:800;font-size:3vh;color:var(--c);text-transform:uppercase}
+.rk{display:flex;flex-direction:column;justify-content:flex-start;gap:1.3vh;flex:1;min-height:0}
+.rr{display:grid;grid-template-columns:2.4vh minmax(0,1fr) auto;align-items:center;gap:.6vw;font-size:2vh;line-height:1.2}
+.rr .ix{font-family:var(--fn);font-weight:800;color:var(--mute)}
+.rr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-stretch:85%}
+.rr b{font-family:var(--fn);font-weight:800;font-size:2.5vh}
+.rr .br{grid-column:2/-1;height:.45vh;background:var(--pan2)}.rr .br>i{display:block;height:100%;background:var(--c)}
+.tvmsg{flex:1;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:2.4vh}
+.tvc{position:fixed;left:50%;transform:translateX(-50%);top:.4vh;z-index:7;display:flex;gap:6px;opacity:.18}.tvc:hover,.tvc:focus-within{opacity:1}
+.tvc button{background:var(--pan2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px}
+</style>
+
+<style>
+body.ops{padding-bottom:40px}
+.oh{position:sticky;top:0;z-index:5;background:rgba(19,19,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.oh .w{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.oh .wm{font-family:var(--fn);font-weight:900;font-size:22px;line-height:1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oh .wm b{color:var(--gold)}
+.pill{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--pan2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.pill.ok i{background:var(--up)}.pill.bad{background:#3a1717;color:#ffb3b3}.pill.bad i{background:var(--dn);animation:blink 1s infinite}.pill.wait i{background:var(--gold);animation:blink 1s infinite}
+.bn{background:#0f0f13;border-top:1px solid var(--line)}
+.bn .w{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.bn button{border:0;background:none;padding:8px 2px 9px;min-height:56px;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.bn button svg{width:22px;height:22px}.bn button[aria-current=true]{color:var(--ink)}.bn button[aria-current=true]::before{content:"";position:absolute;bottom:0;left:20%;right:20%;height:3px;background:var(--gold)}
+.bn .dot{position:absolute;top:6px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#17130a;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.om{max-width:720px;margin:0 auto;padding:14px 16px 30px}
+.om h2{font-family:var(--fn);font-weight:900;font-size:30px;line-height:1;margin:26px 0 4px;text-transform:uppercase}
+.om h2+p.mu{margin:0 0 12px;font-size:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:8px}
+.kp>*{background:var(--pan);border:1px solid var(--line);padding:12px 14px;text-align:left;border-radius:4px}
+.kp small{display:block;font-size:13px;color:var(--mute)}.kp .n{font-size:34px;line-height:1.05}
+.kp .hi{border-color:var(--gold)}.kp .al{border-color:var(--dn);background:#2a1414}
+.mk{background:var(--pan);border:1px solid var(--line);border-radius:4px;margin-bottom:12px}
+.mk.hot{border-color:var(--gold)}
+.mkh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
+.mkh span{color:var(--mute);font-weight:500;font-size:14px}
+.pk{width:100%;display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:0 12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:64px}
+.pk:last-child{border-bottom:0}.pk:not(:disabled):active{background:var(--pan2)}.pk:disabled{cursor:default}
+.pk>i{align-self:stretch;background:var(--c)}
+.pk .nm{font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.pk .nm small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.pk .px{text-align:right}.pk .px .n{font-size:30px;line-height:1;display:block}.pk .px small{font-size:12px;color:var(--mute);white-space:nowrap}
+.pk.won .nm::after{content:" ✓ won";color:var(--up);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--pan2);border-radius:4px;padding:10px 16px;min-height:48px;font-weight:700}
+.btn.go{background:var(--gold);color:#17130a;border-color:var(--gold)}.btn.ghost{background:none}.btn.bad{color:var(--dn);border-color:#4a2424}
+.btn.big{width:100%;min-height:60px;font-size:19px}.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.btn{flex:1 1 140px}
+.gm{background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:10px}
+.gm.hot{border-color:var(--gold)}.gm.dim{opacity:.55}
+.gm .gh{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.gm .vs{font-weight:700;font-size:18px;line-height:1.3;margin-bottom:10px}.gm .vs span{color:var(--c)}
+.wb{border-left:6px solid var(--c)}
+.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th,.tb td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb th{color:var(--mute);font-weight:600;font-size:12px}
+.tb .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb .by{color:var(--mute);font-size:12px}
+.scr{overflow-x:auto}
+.py{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:10px}
+.py .nm{font-weight:800;font-size:19px}.py .am{font-size:34px;line-height:1}.py .why{grid-column:1/-1;font-size:13px;color:var(--mute)}.py .btn{grid-column:1/-1}
+.py.over{border-color:var(--dn);background:#251313}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;margin-bottom:12px}
+.fld input,.fld textarea{font-size:17px;font-weight:400;padding:12px;border-radius:4px;border:1px solid var(--line);background:#0f0f13;min-height:50px;width:100%}
+.fld textarea{min-height:180px;font-size:15px;line-height:1.5}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.note{background:var(--pan2);border-left:3px solid var(--gold);padding:10px 14px;font-size:14px;margin:10px 0}
+.note.bad{border-left-color:var(--dn);background:#2a1414}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.chips button{border:1px solid var(--line);background:var(--pan2);border-radius:99px;padding:8px 14px;min-height:42px;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.guide li{margin-bottom:8px}
+</style>
+<style>
+.ob{height:100vh;padding:2vh 2.2vw 1.6vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.8vh}
+.obh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vw;padding-bottom:1.4vh;border-bottom:2px solid var(--line)}
+.obs{display:flex;align-items:center;gap:1.2vw}.obs.r{justify-content:flex-end}
+.obt{font-family:var(--fn);font-weight:900;font-size:5.6vh;line-height:.9;color:var(--c);text-transform:uppercase}
+.obh .fl{font-size:7.5vh}
+.obm{text-align:center}.obm .wm{font-family:var(--fn);font-weight:900;font-size:4.6vh;line-height:1}.obm .wm b{color:var(--gold)}.obm .stl{font-size:2vh;color:var(--mute);margin-top:.4vh}
+.obb{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2vw;min-height:0}
+.obg,.oba{display:flex;flex-direction:column;gap:1.1vh;min-height:0;overflow:hidden}
+.obl{font-family:var(--fn);font-weight:800;font-size:2.6vh;color:var(--mute);text-transform:uppercase}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.4vh 2.4vw;background:var(--pan);padding:1vh 1.2vw;border-left:.5vh solid var(--line)}
+.gr.live{border-left-color:var(--gold);background:#22201a}
+.gl{grid-column:1/-1;display:flex;justify-content:space-between;gap:1vw;font-size:1.7vh;color:var(--mute);line-height:1.2}.gl b{font-family:var(--fn);font-weight:800;font-size:1.9vh;text-transform:uppercase;color:var(--up)}.gr.live .gl b{color:var(--gold);animation:blink 1.4s infinite}
+.os2{display:flex;align-items:center;justify-content:space-between;gap:1vw;min-width:0}
+.os2 .nm{font-weight:800;font-stretch:80%;font-size:3vh;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os2 .fl,.nr .fl{font-size:5vh;min-width:3.4em;color:var(--ink)}
+.fin{font-size:1.9vh;color:var(--mute);padding:.2vh 1.2vw}.fin b{font-family:var(--fn);color:var(--ink);text-transform:uppercase;margin-right:.6vw}
+.obp{background:var(--pan);padding:1.4vh 1.2vw;display:flex;flex-direction:column;gap:1vh}
+.nr{display:flex;align-items:center;justify-content:space-between;gap:1vw}.nr span{font-family:var(--fn);font-weight:900;font-size:4.4vh;color:var(--c);text-transform:uppercase}
+.cr{display:flex;justify-content:space-between;gap:1vw;font-size:2.4vh;border-top:1px solid var(--line);padding-top:.7vh}.cr span{font-weight:700;font-stretch:85%;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr b{font-family:var(--fn);font-weight:800;font-size:3vh}
+.obn{font-size:1.6vh;color:var(--mute)}
+.obf{text-align:center;font-size:2vh;color:var(--mute);border-top:2px solid var(--line);padding-top:1.2vh}
+body.tvm .tick{display:none}
+.gr.tt{padding:.5vh 1.2vw;gap:0 2.4vw}.gr.tt .gl{font-size:1.45vh}.gr.tt .gl b{font-size:1.6vh}.gr.tt .os2 .fl{font-size:3.9vh}.gr.tt .os2 .nm{font-size:2.5vh}.obg{gap:.8vh}
+body.tvm .tvc{top:auto;bottom:1.2vh;left:1.2vw;transform:none}
+</style>
+<div id="root"></div>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(5,5,8,.7);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;overflow:auto}
+#sheet .bx,#modal .bx{background:var(--pan);width:min(720px,100%);padding:16px;border-top:3px solid var(--gold)}#sheet .bx{border-bottom:1px solid var(--line)}#modal .bx{max-height:90vh;overflow:auto}
+#modal{position:fixed;inset:0;z-index:31;background:rgba(5,5,8,.75);display:grid;place-items:start center;padding:12vh 16px 16px}
+#modal .bx{border:1px solid var(--line);border-top:3px solid var(--gold);max-width:520px}
+.bx h3{font-family:var(--fn);font-weight:900;font-size:30px;line-height:1.05;margin:0 0 8px;text-transform:uppercase}
+.sel{border-left:6px solid var(--c);padding-left:10px;margin:4px 0 14px}.sel b{display:block;font-size:22px;line-height:1.2}.sel small{color:var(--mute)}
+.est{background:#0f0f13;border:1px solid var(--line);padding:10px 12px;font-size:14px;margin-bottom:10px;color:var(--mute)}.est b{color:var(--ink)}
+.err{color:var(--dn);font-size:14px;min-height:20px;margin-bottom:6px}
+#toast{position:fixed;left:50%;top:130px;pointer-events:none;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:12px 14px 12px 16px;border-radius:4px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;max-width:94vw}
+#toast button{pointer-events:auto;background:none;border:0;color:#7a5600;font-weight:800;text-decoration:underline;padding:4px}
+body.tvm #toast{top:auto;bottom:8vh}
+</style>
+<div id="sheet" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+
+<script>window.DIE_PAGE='tv';window.DIE_SUPA={url:'https://dvschwyfeuarpaoyfoko.supabase.co',key:'sb_publishable_WPDhozNdc55NGL76azocCA_iho3vl_Z'};</script>
+<script id="engine">
+var SB=(function(){
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const r2=x=>Math.round(x*100)/100;
+const blank=()=>({v:4,cfg:{title:'SAE Die Night',A:{name:'Guards',color:'#5b8def'},B:{name:'Robbers',color:'#f2673a'},pts:[1,2,3]},duos:[],base:[],props:[],draw:''});
+
+function parseDuos(text,team,old){
+  const prev={};(old||[]).forEach(d=>{prev[norm(d.name)]=d.id});
+  return String(text||'').split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{
+    let name='',pl=line;const c=line.indexOf(':');
+    if(c>-1){name=line.slice(0,c).trim();pl=line.slice(c+1)}
+    const ps=pl.split(/\s*(?:&|\+|\band\b)\s*/i).map(s=>s.trim()).filter(Boolean).slice(0,2);
+    name=name||ps.join(' & ')||line;
+    return{id:prev[norm(name)]||('d'+uid()),name,p:ps,team}});
+}
+
+// Bracket skeleton. Round 1 holds the duo ids (b null is a bye). Later rounds are filled by derive().
+function buildBracket(duos,drawId){
+  const N=duos.length;if(N<2)return[];
+  let size=1;while(size<N)size*=2;
+  const rounds=Math.round(Math.log2(size)),byes=size-N,M1=size/2;
+  const A=shuffle(duos.filter(d=>d.team==='A').map(d=>d.id)),B=shuffle(duos.filter(d=>d.team==='B').map(d=>d.id));
+  const byeIds=[];for(let i=0;i<byes;i++)byeIds.push((A.length>=B.length?A:B).pop());
+  let pairs=[];while(A.length&&B.length)pairs.push([A.pop(),B.pop()]);
+  const rest=shuffle(A.concat(B));while(rest.length>1)pairs.push([rest.pop(),rest.pop()]);
+  pairs=shuffle(pairs);
+  const slots=[];let pi=0,bi=0;
+  for(let k=0;k<M1;k++){const wantBye=bi<byes&&(pi>=pairs.length||Math.floor((k+1)*byes/M1)>bi);slots.push(wantBye?[byeIds[bi++],null]:pairs[pi++])}
+  const base=[];
+  for(let r=1;r<=rounds;r++){const cnt=size/Math.pow(2,r);for(let k=0;k<cnt;k++){const m={id:drawId+'r'+r+'m'+k,r,k};if(r===1){m.a=slots[k][0];m.b=slots[k][1]}base.push(m)}}
+  return base;
+}
+const maxR=base=>base.reduce((x,m)=>Math.max(x,m.r),0);
+function roundName(r,MR){const d=MR-r;return d===0?'Final':d===1?'Semifinal':d===2?'Quarterfinal':'Round '+r}
+function pts(S,MR,r){const p=S.cfg.pts||[1,2,3];return r===MR?+p[2]:r===MR-1?+p[1]:+p[0]}
+
+// Result records (R) are keyed 'm_<matchId>' and carry the two duos they were made for.
+// A record whose duos no longer match the bracket is ignored, so an undo upstream can never
+// leave a stale winner downstream.
+function derive(S,R){
+  const MR=maxR(S.base);
+  const ms=S.base.map(m=>({id:m.id,r:m.r,k:m.k,a:m.r===1?m.a:null,b:m.r===1?(m.b||null):null,w:null,st:'wait',t:0,by:null}));
+  const get=(r,k)=>ms.find(x=>x.r===r&&x.k===k);
+  for(let r=1;r<=MR;r++)for(const m of ms.filter(x=>x.r===r)){
+    if(r>1){const s1=get(r-1,2*m.k),s2=get(r-1,2*m.k+1);m.a=(s1&&s1.w)||null;m.b=(s2&&s2.w)||null}
+    if(r===1&&m.a&&!m.b){m.w=m.a;m.st='bye';continue}
+    if(!m.a||!m.b){m.st='wait';continue}
+    const x=R['m_'+m.id],same=x&&x.a===m.a&&x.b===m.b;
+    if(same&&x.st==='done'&&(x.w===m.a||x.w===m.b)){m.st='done';m.w=x.w;m.t=x.t;m.by=x.by}
+    else if(same&&x.st==='live'){m.st='live';m.t=x.t;m.by=x.by}
+    else m.st='ready';
+  }
+  return ms;
+}
+function duo(S,id){return S.duos.find(d=>d.id===id)||null}
+function score(S,ms){const MR=maxR(S.base),s={A:0,B:0};ms.forEach(m=>{if(m.st!=='done')return;const d=duo(S,m.w);if(d)s[d.team]+=pts(S,MR,m.r)});return s}
+function alive(S,ms){const out={},n={A:0,B:0};ms.forEach(m=>{if(m.st==='done'){const l=m.w===m.a?m.b:m.a;if(l)out[l]=1}});S.duos.forEach(d=>{if(!out[d.id])n[d.team]++});return n}
+function nextOf(ms,m){return ms.find(x=>x.r===m.r+1&&x.k===Math.floor(m.k/2))||null}
+function canUndo(ms,m){if(m.st!=='done')return false;const nx=nextOf(ms,m);return!nx||(nx.st!=='done'&&nx.st!=='live')}
+
+function markets(S,ms,R){
+  const MR=maxR(S.base),fin=ms.find(m=>m.r===MR),out=[];
+  const started=ms.some(m=>m.st==='live'||m.st==='done'),finDone=!!(fin&&fin.st==='done');
+  const fut=id=>(R['f_'+id]&&R['f_'+id].st==='void')?'void':finDone?null:started?'locked':'open';
+  const sc=score(S,ms);let st=fut('team'),win=null;
+  if(st===null){if(sc.A===sc.B)st='void';else{st='settled';win=sc.A>sc.B?'A':'B'}}
+  out.push({id:'team',kind:'team',title:'Who wins the night',outs:[{id:'A',label:S.cfg.A.name,team:'A'},{id:'B',label:S.cfg.B.name,team:'B'}],st,win});
+  if(S.duos.length){let s2=fut('champ'),w2=null;if(s2===null){s2='settled';w2=fin.w}
+    out.push({id:'champ',kind:'champ',title:'Tournament champion',outs:S.duos.map(d=>({id:d.id,label:d.name,sub:d.p.join(' & '),team:d.team})),st:s2,win:w2})}
+  ms.forEach(m=>{if(m.st==='bye'||!m.a||!m.b)return;const A=duo(S,m.a),B=duo(S,m.b);
+    out.push({id:'m:'+m.id,kind:'match',m,title:roundName(m.r,MR)+' · Game '+(m.k+1),outs:[A,B].map(d=>({id:d.id,label:d.name,sub:d.p.join(' & '),team:d.team})),st:m.st==='ready'?'open':m.st==='live'?'locked':'settled',win:m.w})});
+  S.props.forEach(p=>{const x=R['p_'+p.id]||{};out.push({id:'p:'+p.id,kind:'prop',title:p.title,outs:p.outs,st:x.st||'open',win:x.w||null})});
+  return out;
+}
+function pools(mkt,bets){
+  const n=mkt.outs.length,p={};let T=0;
+  mkt.outs.forEach(o=>{p[o.id]={bet:0,n:0}});
+  bets.forEach(b=>{if(!b.cancel&&b.m===mkt.id&&p[b.o]){p[b.o].bet=r2(p[b.o].bet+(+b.amt));p[b.o].n++}});
+  for(const k in p)T+=p[k].bet;T=r2(T);
+  const thin=T<=0||(n<=3&&mkt.outs.some(o=>p[o.id].bet<=0));
+  for(const k in p){p[k].dec=!thin&&p[k].bet>0?T/p[k].bet:null;p[k].share=T>0&&!thin?p[k].bet/T:(T>0&&n>3?p[k].bet/T:1/n)}
+  return{p,T,thin};
+}
+function history(mkt,bets){
+  const bs=bets.filter(b=>!b.cancel&&b.m===mkt.id).sort((a,b)=>a.t-b.t),cur={},out=[];
+  mkt.outs.forEach(o=>cur[o.id]=0);
+  const snap=t=>{let T=0;for(const k in cur)T+=cur[k];const thin=T<=0||(mkt.outs.length<=3&&Object.values(cur).some(v=>v<=0));const sh={};for(const k in cur)sh[k]=T>0&&(!thin||mkt.outs.length>3)?cur[k]/T:1/mkt.outs.length;out.push({t,sh})};
+  snap(bs.length?bs[0].t-60000:0);
+  bs.forEach(b=>{if(cur[b.o]!=null){cur[b.o]+=+b.amt;snap(b.t)}});
+  return out;
+}
+function priceAt(h,t){let v=h[0];for(const x of h){if(x.t<=t)v=x;else break}return v}
+
+// The money ledger. Nothing is ever deleted: a cancelled bet keeps its record and counts as cash handed back.
+function ledger(S,ms,R,bets,pays){
+  const mk=markets(S,ms,R),by={},pc={},people={};mk.forEach(m=>{by[m.id]=m});
+  const pool=id=>pc[id]||(pc[id]=pools(by[id],bets));
+  const baseIds=new Set(S.base.map(m=>'m:'+m.id));
+  const res=bets.map(b=>{const m=by[b.m],amt=r2(+b.amt);let st,ret=0;
+    if(b.cancel)st='cancelled';
+    else if(!m){if(baseIds.has(b.m))st='open';else{st='void';ret=amt}}
+    else if(!m.outs.some(o=>o.id===b.o)||m.st==='void'){st='void';ret=amt}
+    else if(m.st==='settled'){const P=pool(b.m);if(m.win==null||!P.p[m.win]||P.p[m.win].bet<=0){st='void';ret=amt}else if(b.o===m.win){st='won';ret=Math.floor(amt*P.T/P.p[m.win].bet*100+1e-6)/100}else st='lost'}
+    else st='open';
+    return Object.assign({},b,{amt,st,ret})});
+  const P=k=>people[k]||(people[k]={key:k,name:'',in:0,refund:0,ret:0,paid:0,stake:0,risk:0,n:0,won:0,lost:0});
+  res.forEach(r=>{const p=P(norm(r.who));p.name=p.name||String(r.who).trim();p.n++;p.in=r2(p.in+r.amt);
+    if(r.st==='cancelled')p.refund=r2(p.refund+r.amt);else if(r.st==='open')p.risk=r2(p.risk+r.amt);else{p.stake=r2(p.stake+r.amt);p.ret=r2(p.ret+r.ret)}
+    if(r.st==='won')p.won++;if(r.st==='lost')p.lost++});
+  pays.forEach(x=>{const p=P(x.key);p.name=p.name||x.name;p.paid=r2(p.paid+(+x.amt))});
+  const cash={in:0,refund:0,paid:0,owed:0,over:0,risk:0};
+  for(const k in people){const p=people[k];p.owed=r2(p.ret-p.paid);p.pl=r2(p.ret-p.stake);
+    cash.in+=p.in;cash.refund+=p.refund;cash.paid+=p.paid;cash.risk+=p.risk;if(p.owed>0)cash.owed+=p.owed;if(p.owed<0)cash.over-=p.owed}
+  for(const k in cash)cash[k]=r2(cash[k]);
+  cash.box=r2(cash.in-cash.refund-cash.paid);
+  cash.dust=r2(cash.box-cash.owed-cash.risk+cash.over);
+  return{bets:res,people,markets:mk,by,pool,cash};
+}
+return{uid,shuffle,norm,r2,blank,parseDuos,buildBracket,maxR,roundName,pts,derive,duo,score,alive,nextOf,canUndo,markets,pools,history,priceAt,ledger};
+})();
+if(typeof module!=='undefined')module.exports=SB;
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $$=n=>{n=SB.r2(+n||0);const s=Math.abs(n).toFixed(2).replace(/\.00$/,'');return(n<0?'−$':'$')+s};
+const sgn=n=>(n>0?'+':'')+$$(n);
+const cents=s=>Math.round(s*100)+'¢';
+const tc=t=>t==='A'?'var(--A)':t==='B'?'var(--B)':'var(--mute)';
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'}).replace(/\s?([AP]M)/i,(m,x)=>x[0].toLowerCase());
+const K={cache:'die4-cache',out:'die4-outbox',me:'die4-me',ldb:'die4-localdb'};
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- storage: the live database, or the same shape saved in this browser ---------- */
+const LocalDB=(()=>{let store=ls.get(K.ldb,{});const subs=[];
+  const fire=s=>{if(s.k==='doc'){const v=store[s.p];s.cb({exists:v!==undefined,data:()=>v})}else{const pre=s.p+'/';const docs=Object.keys(store).filter(k=>k.startsWith(pre)).map(k=>({id:k.slice(pre.length),exists:true,data:()=>store[k]}));s.cb({docs,size:docs.length,empty:!docs.length,forEach:f=>docs.forEach(f)})}};
+  const emit=()=>setTimeout(()=>subs.forEach(fire),0);
+  addEventListener('storage',e=>{if(e.key===K.ldb){store=ls.get(K.ldb,{});emit()}});
+  const sub=(k,p,cb)=>{const s={k,p,cb};subs.push(s);setTimeout(()=>fire(s),0);return()=>{}};
+  return{doc:p=>({set:async d=>{store[p]=JSON.parse(JSON.stringify(d));ls.set(K.ldb,store);emit()},onSnapshot:cb=>sub('doc',p,cb)}),collection:p=>({onSnapshot:cb=>sub('col',p,cb)})};
+})();
+const PAGE=window.DIE_PAGE||'both',CFG=window.DIE_SUPA||null;
+let PIN=ls.get('die4-pin',''),pinOK=!!PIN,netErr='';
+/* Supabase: plain web requests, checks for changes every 1.5 seconds. Writes need the table PIN. */
+const SupaDB=(cfg)=>{let docs={},since=null,ok=false;const subs=[];
+  const H={'Content-Type':'application/json',apikey:cfg.key};
+  const rpc=async(fn,body)=>{const r=await fetch(cfg.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body||{}),cache:'no-store'});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m)}return t?JSON.parse(t):null};
+  const fire=s=>{if(!ok)return;if(s.k==='doc'){const v=docs[s.p];s.cb({exists:v!==undefined,data:()=>v})}else{const pre=s.p+'/';const arr=Object.keys(docs).filter(k=>k.startsWith(pre)).map(k=>({exists:true,data:()=>docs[k]}));s.cb({docs:arr})}};
+  const emit=()=>subs.forEach(fire);
+  let n=0;
+  async function pull(){const full=!ok||n++%20===0;const rows=await rpc('die_since',{p_since:full?null:since});let ch=!ok;
+    const seen=full?{}:null;
+    for(const r of rows){if(seen)seen[r.path]=1;if(JSON.stringify(docs[r.path])!==JSON.stringify(r.data)){docs[r.path]=r.data;ch=true}if(!since||r.updated_at>since)since=r.updated_at}
+    ok=true;if(ch)emit()}
+  (async function loop(){try{await pull();if(netErr){netErr='';render()}}catch(e){if(!netErr){netErr=e.message||'offline';render()}}setTimeout(loop,netErr?3000:1500)})();
+  const sub=(k,p,cb)=>{const s={k,p,cb};subs.push(s);setTimeout(()=>fire(s),0);return()=>{}};
+  return{rpc,doc:p=>({set:async d=>{await rpc('die_put',{p_pin:PIN,p_path:p,p_data:d});docs[p]=d;emit()},onSnapshot:cb=>sub('doc',p,cb)}),collection:p=>({onSnapshot:cb=>sub('col',p,cb)})};
+};
+let db=null,mode='connecting',admin=true,uidMe='';
+let D=Object.assign({state:null,res:{},bets:{},pays:{},log:{}},ls.get(K.cache,{}));
+let OUT=ls.get(K.out,[]),flushing=false,lastErr='';
+let me=ls.get(K.me,'');
+const byMe=()=>({n:me||'?',u:uidMe});
+
+function overlay(){const v={state:D.state,res:Object.assign({},D.res),bets:Object.assign({},D.bets),pays:Object.assign({},D.pays),log:Object.assign({},D.log)};
+  for(const o of OUT){const[c,id]=o.path.split('/');if(c==='state')v.state=o.data;else v[c][id]=o.data}return v}
+function write(path,data){data=Object.assign({},data,{_id:path.split('/')[1]});OUT.push({path,data});ls.set(K.out,OUT);recompute();render();flush()}
+function logIt(txt,kind){const id=SB.uid();write('log/'+id,{t:Date.now(),by:byMe(),txt,kind:kind||'note'})}
+async function flush(){if(flushing||!db)return;flushing=true;
+  while(OUT.length){const o=OUT[0];
+    try{if(window.__dieFail)throw new Error('offline (test)');await db.doc(o.path).set(o.data);OUT.shift();ls.set(K.out,OUT);lastErr=''}
+    catch(e){lastErr=(e&&e.message)||'no connection';flushing=false;if(/wrong pin/i.test(lastErr)){pinOK=false;render();return}status();setTimeout(flush,3000);return}}
+  flushing=false;status();}
+const one=s=>{if(!s)return null;if(typeof s.data==='function'){if(s.exists===false)return null;const v=s.data();return v===undefined?null:v}return s};
+const many=s=>{const a=Array.isArray(s)?s:(s&&s.docs)||[];const m={};a.forEach(d=>{const v=one(d);if(v&&v._id)m[v._id]=v});return m};
+
+/* ---------- derived state ---------- */
+let S,R,BETS,PAYS,LOG,MS,L,MR;
+function fixS(s){const b=SB.blank();if(!s||!s.cfg)return b;s=Object.assign({},b,s);s.cfg=Object.assign({},b.cfg,s.cfg);s.cfg.A=Object.assign({},b.cfg.A,s.cfg.A);s.cfg.B=Object.assign({},b.cfg.B,s.cfg.B);['duos','base','props'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.lines||typeof s.lines!=='object')s.lines={};return s}
+function recompute(){const v=overlay();S=fixS(v.state);R={};Object.values(v.res).forEach(x=>{R[x._id]=x});BETS=Object.values(v.bets);PAYS=Object.values(v.pays);LOG=Object.values(v.log);
+  MS=SB.derive(S,R);MR=SB.maxR(S.base);L=SB.ledger(S,MS,R,BETS,PAYS);
+  document.documentElement.style.setProperty('--A',S.cfg.A.color);document.documentElement.style.setProperty('--B',S.cfg.B.color);}
+const duo=id=>SB.duo(S,id);
+function chg(m,oid){const h=SB.history(m,BETS),o=SB.priceAt(h,Date.now()-15*60000),now=L.pool(m.id).p[oid].share;return Math.round(100*(now-(o?o.sh[oid]:now)))}
+
+/* American odds. Before both sides have money the opening line shows; after that the odds come from the pot. */
+const AO=dec=>{if(!dec||dec<=1.0001)return null;let v=dec>=2?(dec-1)*100:-100/(dec-1);v=Math.round(v/5)*5;if(Math.abs(v)===100)v=100;return v};
+const fmtAO=v=>v==null?'—':v===100?'EVEN':(v>0?'+':'−')+Math.abs(v);
+const winOn=(v,stake)=>v==null?0:v>0?stake*v/100:stake*100/Math.abs(v);
+function odds(m,o){const P=L.pool(m.id),q=P.p[o.id];
+  if(!P.thin&&q.dec)return{v:AO(q.dec),open:false};
+  const ln=(S.lines||{})[m.id];if(ln&&ln[o.id]!=null&&isFinite(+ln[o.id]))return{v:+ln[o.id],open:true};
+  return{v:m.outs.length===2?100:Math.round((m.outs.length-1)*100/5)*5,open:true}}
+/* ---------- routing ---------- */
+let view=(location.hash||'').slice(1)||'bets';
+const OPS=['bets','games','pay','ledger','more'];
+function go(v){view=v;try{history.replaceState(null,'',v==='bets'?location.pathname+location.search:'#'+v)}catch(e){}closeSheet();render();try{scrollTo(0,0)}catch(e){}}
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==view){view=v;render()}});
+
+/* ---------- small UI helpers ---------- */
+function toast(txt,undo){const el=$('#toast');el.innerHTML=`<span>${esc(txt)}</span>${undo?'<button id="tu">Undo</button>':''}`;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,undo?9000:3200);if(undo)$('#tu').onclick=()=>{el.hidden=true;undo()}}
+function modal(html,bind){const m=$('#modal');m.innerHTML=`<div class="bx" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.hidden=true};bind&&bind(m);const f=m.querySelector('input,.btn.go');f&&f.focus()}
+function confirmBox(title,body,yes,fn,danger){modal(`<h3>${esc(title)}</h3><p>${body}</p><div class="row"><button class="btn ${danger?'bad':'go'}" id="yes">${esc(yes)}</button><button class="btn ghost" data-x>Cancel</button></div>`,m=>m.querySelector('#yes').onclick=()=>{m.hidden=true;fn()})}
+function needMe(fn){if(me)return fn();modal(`<h3>Who's working the table?</h3><p class="mu">Your name goes on every bet and payout you enter, so the ledger shows who did what.</p><div class="fld"><input id="me-n" placeholder="Your name" autocomplete="off"></div><button class="btn go big" id="me-ok">Start</button>`,m=>{const ok=()=>{const v=m.querySelector('#me-n').value.trim();if(!v)return;me=v;ls.set(K.me,me);m.hidden=true;render();fn()};m.querySelector('#me-ok').onclick=ok;m.querySelector('#me-n').onkeydown=e=>{if(e.key==='Enter')ok()}})}
+function status(){const el=$('#st');if(!el)return;let c='pill ok',t='Live · all saved';
+  if(OUT.length&&lastErr){c='pill bad';t=`${OUT.length} not saved · retrying`}else if(netErr){c='pill bad';t='No connection · retrying'}else if(OUT.length){c='pill wait';t='Saving…'}else if(mode==='local'){c='pill wait';t='This device only'}else if(mode==='connecting'){c='pill wait';t='Connecting…'}
+  el.className=c;el.innerHTML=`<i></i>${t}`;}
+setInterval(status,1500);
+
+/* ---------- render ---------- */
+let pend=false,prevFlap={},ptr=false,lastHTML='';
+addEventListener('pointerdown',()=>{ptr=true},true);
+const ptrUp=()=>setTimeout(()=>{ptr=false;if(pend)render()},60);
+addEventListener('pointerup',ptrUp,true);addEventListener('pointercancel',ptrUp,true);
+function render(){
+  const ae=document.activeElement;if(ptr||(ae&&$('#root').contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName))){pend=true;return}pend=false;
+  if(PAGE==='app'&&view==='tv')view='bets';
+  const locked=PAGE==='app'&&CFG&&!pinOK;
+  const tv=!locked&&(PAGE==='tv'||(PAGE==='both'&&(view==='tv'||!admin)));
+  document.body.className=tv?'tvm':'ops';
+  const html=locked?pinScreen():tv?vTV():opsShell();
+  if(html!==lastHTML){lastHTML=html;$('#root').innerHTML=html;drawCharts();if(tv)requestAnimationFrame(bracketLines);flaps();if(locked){const p=$('#pin');p&&p.focus()}}
+  if(!locked)ticker();status();
+  if(sheetSel)updSheet();
+}
+addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
+addEventListener('resize',()=>{drawCharts();bracketLines()});
+setInterval(()=>{if($('#sheet').hidden&&$('#modal').hidden)render()},20000);
+
+function flaps(){document.querySelectorAll('.fl[data-k]').forEach(el=>{const k=el.dataset.k,v=el.textContent;if(prevFlap[k]!==undefined&&prevFlap[k]!==v)el.classList.add('fx');prevFlap[k]=v})}
+const flap=(k,v,c)=>`<span class="fl" data-k="${esc(k)}" ${c?`style="--c:${c}"`:''}><span>${esc(v)}</span></span>`;
+
+function pinScreen(){return`<main class="om" style="padding-top:10vh"><div class="wm" style="font-family:var(--fn);font-weight:900;font-size:40px;line-height:1">${esc(S.cfg.title.replace(/night$/i,''))}<b style="color:var(--gold)">Night</b></div><h2>Table PIN</h2><p class="mu">Ask James for the PIN. You only type it once on this phone.</p><div class="fld"><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></div><button class="btn go big" data-pin>Unlock the table</button><p class="dn" id="pinerr" style="min-height:24px">${netErr?'No connection right now. Check wifi and try again.':''}</p><p class="mu">Just here to watch? <a href="tv.html" style="color:var(--gold)">Open the TV board</a></p></main>`}
+async function tryPin(){const v=($('#pin')||{}).value||'';if(!v)return;const er=$('#pinerr');er.textContent='Checking…';
+  try{const ok=await db.rpc('die_check',{p_pin:v});if(ok){PIN=v;ls.set('die4-pin',v);pinOK=true;admin=true;lastErr='';lastHTML='';render();flush()}else er.textContent='Wrong PIN.'}catch(e){er.textContent='Could not check. Is there wifi?'}}
+
+/* ---------- ticker ---------- */
+let lastTick='';
+function ticker(){
+  const ev=[];
+  L.bets.filter(b=>b.st!=='cancelled').forEach(b=>{const m=L.by[b.m],o=m&&m.outs.find(x=>x.id===b.o);if(!o)return;const pt=SB.history(m,BETS).find(x=>x.t===b.t);
+    ev.push({t:b.t,h:`<span class="it" style="--c:${tc(o.team)}"><i></i><b>${esc(b.who)}</b><em>${$$(b.amt)}</em> on ${esc(o.label)}${pt&&!L.pool(m.id).thin?` <s>→ ${cents(pt.sh[o.id])}</s>`:''}</span>`})});
+  MS.filter(m=>m.st==='done').forEach(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);if(w&&l)ev.push({t:m.t,h:`<span class="it" style="--c:${tc(w.team)}"><i></i><b>Final</b> ${esc(w.name)} beat ${esc(l.name)}</span>`})});
+  ev.sort((a,b)=>b.t-a.t);
+  const sc=SB.score(S,MS);
+  const head=`<span class="it" style="--c:var(--A)"><i></i>${esc(S.cfg.A.name)} <b>${sc.A}</b></span><span class="it" style="--c:var(--B)"><i></i>${esc(S.cfg.B.name)} <b>${sc.B}</b></span><span class="it" style="--c:var(--gold)"><i></i>Price = share of the pot · bet at the table, cash only</span>`;
+  const body=head+ev.slice(0,18).map(e=>e.h).join('');
+  if(body===lastTick)return;lastTick=body;$('#tick').innerHTML=`<div class="run">${body}${body}${body}${body}</div>`;
+}
+
+/* ---------- TV ---------- */
+function vTV(){
+  const sc=SB.score(S,MS),A=S.cfg.A,B=S.cfg.B;
+  const digits=(n,k,c)=>String(n).padStart(2,'0').split('').map((d,i)=>flap(k+i,d,c)).join('');
+  const lead=!S.base.length?'Odds open now':sc.A===sc.B?'Dead even':(sc.A>sc.B?A.name:B.name)+' lead by '+Math.abs(sc.A-sc.B);
+  let h=`<div class="ob"><header class="obh"><div class="obs" style="--c:var(--A)"><span class="obt">${esc(A.name)}</span><span class="flaps">${digits(sc.A,'sa','var(--A)')}</span></div>
+    <div class="obm"><div class="wm">${esc(S.cfg.title.replace(/night$/i,''))}<b>${/night$/i.test(S.cfg.title)?'Night':''}</b></div><div class="stl">${esc(lead)}</div></div>
+    <div class="obs r" style="--c:var(--B)"><span class="flaps">${digits(sc.B,'sb','var(--B)')}</span><span class="obt">${esc(B.name)}</span></div></header>`;
+  const games=L.markets.filter(m=>m.kind==='match'&&(m.st==='open'||m.st==='locked')).sort((x,y)=>(y.st==='locked')-(x.st==='locked')||x.m.r-y.m.r||x.m.k-y.m.k).slice(0,8);
+  const finals=MS.filter(m=>m.st==='done').sort((x,y)=>y.t-x.t).slice(0,games.length>6?0:games.length>4?1:2);
+  const side=(m,o)=>{const x=odds(m,o);return`<div class="os2" style="--c:${tc(o.team)}"><span class="nm">${esc(o.label)}</span>${flap('g'+m.id+o.id,fmtAO(x.v))}</div>`};
+  const tight=games.length>5;let rows=games.map(m=>`<div class="gr ${m.st==='locked'?'live':''} ${tight?'tt':''}"><div class="gl"><span>${esc(m.title.replace(' · ','  ·  '))}</span><b>${m.st==='locked'?'● On the table · locked':'Betting open'}</b></div>${side(m,m.outs[0])}${side(m,m.outs[1])}</div>`).join('');
+  if(!rows)rows=`<div class="tvmsg">${S.base.length?'Next games open soon':'Game odds post when the bracket is drawn'}</div>`;
+  rows+=finals.map(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);return`<div class="fin"><b>Final</b> <span style="color:${tc(w.team)}">${esc(w.name)}</span> beat ${esc(l.name)}</div>`}).join('');
+  const team=L.by.team,champ=L.by.champ;
+  const night=`<div class="obp"><div class="obl">Who wins the night</div>${team.outs.map(o=>{const x=odds(team,o);return`<div class="nr" style="--c:${tc(o.team)}"><span>${esc(o.label)}${team.win===o.id?' · won':''}</span>${flap('t'+o.id,team.st==='void'?'OFF':fmtAO(x.v))}</div>`}).join('')}<div class="obn">${team.st==='open'?'Betting open':team.st==='locked'?'Locked':''}</div></div>`;
+  let ch='';if(champ){const P=L.pool('champ');const list=champ.outs.map(o=>({o,x:odds(champ,o)})).sort((p,q)=>(P.p[q.o.id].bet-P.p[p.o.id].bet)||p.o.label.localeCompare(q.o.label)).slice(0,6);
+    ch=`<div class="obp"><div class="obl">Champion</div>${list.map(({o,x})=>`<div class="cr" style="--c:${tc(o.team)}"><span>${esc(o.label)}</span><b>${champ.win===o.id?'WON':fmtAO(x.v)}</b></div>`).join('')}<div class="obn">${champ.st==='open'?'Betting open':champ.st==='locked'?'Locked':''}</div></div>`}
+  h+=`<main class="obb"><section class="obg"><div class="obl">Game odds</div>${rows}</section><aside class="oba">${night}${ch}</aside></main>
+  <footer class="obf">Bet at the table · cash only · no cashing out · odds move with every bet, and your payout uses the odds when betting locks</footer>`;
+  if(PAGE==='tv')h+=`<div class="tvc"><button data-fs>Full screen</button></div>`;else if(admin)h+=`<div class="tvc"><button data-fs>Full screen</button><button data-go="bets">Exit TV</button></div>`;
+  if(netErr)h+=`<div class="tvc" style="opacity:1;left:auto;right:1vw;transform:none"><button>Reconnecting…</button></div>`;
+  return h+'</div>';
+}
+function bracketLines(){}
+function drawCharts(){document.querySelectorAll('.chart[data-chart]').forEach(box=>{const m=L.by[box.dataset.chart],svg=box.querySelector('svg');if(!m||!svg)return;
+  const W=box.clientWidth,H=box.clientHeight;if(W<60||H<40)return;const fs=Math.round(Math.max(11,Math.min(22,H/11))),pl=fs*3.1,pr=fs*.6,pt=fs*.7,pb=fs*1.5,h=SB.history(m,BETS);
+  const t0=h[0].t,t1=Math.max(Date.now(),t0+60000),X=t=>pl+(t-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(1-v)*(H-pt-pb);
+  let g='';[0,.5,1].forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:#2c2c36;stroke-dasharray:${v===.5?'4 4':'0'}"/><text x="${pl-6}" y="${Y(v)+fs*.35}" text-anchor="end" style="fill:var(--mute);font:600 ${fs}px var(--ft)">${v*100}¢</text>`});
+  m.outs.forEach(o=>{let d='';h.forEach((p,i)=>{d+=(i?` L${X(p.t).toFixed(1)} ${Y(h[i-1].sh[o.id]).toFixed(1)} L`:'M')+X(p.t).toFixed(1)+' '+Y(p.sh[o.id]).toFixed(1)});const last=h[h.length-1].sh[o.id];d+=` L${X(t1).toFixed(1)} ${Y(last).toFixed(1)}`;
+    g+=`<path d="${d}" fill="none" style="stroke:${tc(o.team)};stroke-width:${Math.max(2.5,fs/6)};stroke-linejoin:round"/><circle cx="${X(t1)}" cy="${Y(last)}" r="${fs/3.2}" style="fill:${tc(o.team)}"/>`});
+  g+=`<text x="${pl}" y="${H-fs*.25}" style="fill:var(--mute);font:600 ${fs}px var(--ft)">${h.length>1?'first bet':'no bets yet'}</text><text x="${W-pr}" y="${H-fs*.25}" text-anchor="end" style="fill:var(--mute);font:600 ${fs}px var(--ft)">now</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g})}
+
+/* ---------- phone screens ---------- */
+const ICON={bets:'<path d="M4 7h16v10H4z"/><circle cx="12" cy="12" r="2.5"/>',games:'<rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',pay:'<path d="M12 4v16M8 8h6a2 2 0 010 4h-4a2 2 0 000 4h6"/>',ledger:'<path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/>',more:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>'};
+function opsShell(){
+  if(!OPS.includes(view))view='bets';
+  const owedN=Object.values(L.people).filter(p=>p.owed>0).length;
+  const nav=[['bets','Bets'],['games','Games'],['pay','Pay out'],['ledger','Ledger'],['more','Setup']].map(([k,t])=>`<button data-go="${k}" aria-current="${view===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='pay'&&owedN?`<span class="dot">${owedN}</span>`:''}</button>`).join('');
+  return`<header class="oh"><div class="w"><div class="wm">${esc(S.cfg.title.replace(/night$/i,''))}<b>${/night$/i.test(S.cfg.title)?'Night':''}</b></div><span id="st" class="pill"></span></div><nav class="bn"><div class="w">${nav}</div></nav></header>
+  <main class="om">${OUT.length&&lastErr?`<div class="note bad"><b>${OUT.length} change${OUT.length>1?'s are':' is'} saved on this phone but not online yet.</b> Keep this page open. It keeps retrying until it gets through.</div>`:''}${({bets:vBets,games:vGames,pay:vPay,ledger:vLedger,more:vMore}[view])()}</main>
+  <nav class="bn"><div class="w">${nav}</div></nav>`;
+}
+function kpis(){const c=L.cash;return`<div class="kp"><div class="hi"><small>Should be in the box</small><span class="n">${$$(c.box)}</span></div><button data-go="pay"><small>Owed to people</small><span class="n">${$$(c.owed)}</span></button>${c.over>0?`<button class="al" data-go="pay"><small>Overpaid, get it back</small><span class="n dn">${$$(c.over)}</span></button>`:`<div><small>Riding on open bets</small><span class="n">${$$(c.risk)}</span></div>`}</div>`}
+function pickHTML(m,o,dis){const x=odds(m,o);
+  return`<button class="pk ${m.win===o.id?'won':''}" style="--c:${tc(o.team)}" ${dis?'disabled':`data-bet="${esc(m.id)}|${esc(o.id)}"`}><i></i><span class="nm">${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</span><span class="px"><span class="n">${fmtAO(x.v)}</span><small>${x.open?'opening line':'$10 wins '+$$(Math.floor(winOn(x.v,10)*100)/100)}</small></span></button>`}
+function mkHTML(m,limit){const P=L.pool(m.id),dis=m.st!=='open';let outs=m.outs;if(m.kind==='champ')outs=outs.slice().sort((a,b)=>P.p[b.id].bet-P.p[a.id].bet);
+  return`<div class="mk ${m.st==='locked'?'hot':''}"><div class="mkh">${esc(m.title)}<span>${m.st==='locked'?'locked · on the table':'pot '+$$(P.T)}</span></div>${outs.map(o=>pickHTML(m,o,dis)).join('')}</div>`}
+function vBets(){
+  if(!S.duos.length)return kpis()+`<div class="note">No teams yet. Add them in <b>Setup</b>.</div>`;
+  const ms=L.markets.filter(m=>m.kind==='match'),open=ms.filter(m=>m.st==='open'),locked=ms.filter(m=>m.st==='locked');
+  const fut=L.markets.filter(m=>(m.kind==='team'||m.kind==='champ')&&m.st==='open'),props=L.markets.filter(m=>m.kind==='prop'&&m.st==='open');
+  let h=kpis();
+  if(!S.base.length)h+=`<div class="note">The bracket isn't drawn yet. You can already take bets on who wins the night and the champion. Draw it in <b>Setup</b>.</div>`;
+  if(open.length)h+=`<h2>Games</h2><p class="mu">Tap who they're betting on. Collect the cash first.</p>`+open.map(m=>mkHTML(m)).join('');
+  if(locked.length)h+=`<h2>On the table</h2><p class="mu">Betting is closed on these.</p>`+locked.map(m=>mkHTML(m)).join('');
+  if(fut.length)h+=`<h2>Futures</h2><p class="mu">Close when the first game starts.</p>`+fut.map(m=>mkHTML(m)).join('');
+  if(props.length)h+=`<h2>Props</h2>`+props.map(m=>mkHTML(m)).join('');
+  return h;
+}
+
+/* bet sheet */
+let sheetSel=null;
+function closeSheet(){sheetSel=null;$('#sheet').hidden=true}
+function openSheet(mid,oid){needMe(()=>{sheetSel={m:mid,o:oid,amt:0};const m=L.by[mid],o=m.outs.find(x=>x.id===oid);
+  const recent=[];L.bets.slice().sort((a,b)=>b.t-a.t).forEach(b=>{if(!recent.some(n=>SB.norm(n)===SB.norm(b.who)))recent.push(b.who)});
+  const el=$('#sheet');el.hidden=false;
+  el.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><div class="row" style="justify-content:space-between;align-items:start"><div class="mu" style="font-size:14px">${esc(m.title)}</div><button class="btn sm ghost" id="sx">Cancel</button></div>
+  <div class="sel" style="--c:${tc(o.team)}"><b>${esc(o.label)}</b><small>${esc(o.sub||'')}</small></div>
+  <div class="fld"><label for="s-who">Who's betting</label><input id="s-who" list="s-names" autocomplete="off" autocapitalize="words" placeholder="Their name"></div>
+  <datalist id="s-names">${recent.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  ${recent.length?`<div class="chips">${recent.slice(0,8).map(n=>`<button data-who="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+  <div class="fld"><label for="s-amt">Cash they handed you</label><input id="s-amt" type="number" inputmode="decimal" min="1" step="any" placeholder="$0"></div>
+  <div class="chips">${[5,10,20,50,100].map(v=>`<button data-amt="${v}">$${v}</button>`).join('')}</div>
+  <div class="est" id="s-est"></div><div class="err" id="s-err"></div>
+  <button class="btn go big" id="s-go" disabled>Enter name and amount</button></div>`;
+  el.onclick=e=>{if(e.target===el)closeSheet()};
+  $('#sx').onclick=closeSheet;
+  el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{$('#s-who').value=b.dataset.who;updSheet();$('#s-amt').focus()});
+  el.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{$('#s-amt').value=b.dataset.amt;updSheet()});
+  $('#s-who').oninput=updSheet;$('#s-amt').oninput=updSheet;$('#s-go').onclick=placeBet;
+  updSheet();$('#s-who').focus()})}
+function updSheet(){if(!sheetSel||$('#sheet').hidden)return;const m=L.by[sheetSel.m],o=m&&m.outs.find(x=>x.id===sheetSel.o);
+  const go=$('#s-go'),err=$('#s-err');
+  if(!m||!o||m.st!=='open'){err.textContent='Betting just closed on this one. Hand the cash back.';go.disabled=true;go.textContent='Betting closed';return}
+  const who=$('#s-who').value.trim(),x=SB.r2(+$('#s-amt').value||0),P=L.pool(m.id),q=P.p[o.id];
+  document.querySelectorAll('#sheet [data-amt]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.amt===x)));
+  const ex=L.people[SB.norm(who)];
+  const T2=P.T+x,mine=q.bet+x,others=P.T-q.bet;
+  const now=odds(m,o),after=others>0?AO(T2/mine):null;
+  $('#s-est').innerHTML=x>0?(others>0?`Odds now <b>${fmtAO(now.v)}</b>. With this bet they move to <b>${fmtAO(after)}</b>, so it would win about <b>${$$(Math.floor((x*T2/mine-x)*100)/100)}</b> plus the ${$$(x)} back if betting locked right now.`:`Nobody has bet the other side yet. If nobody does, this bet is refunded.`)+` The odds when betting locks decide the payout.`:`Odds now <b>${fmtAO(now.v)}</b>${now.open?' (opening line)':''}.`;
+  let e='';if(x>2000)e='That is a lot. Double check the amount.';err.textContent=e;
+  go.disabled=!who||x<=0;go.textContent=!who||x<=0?'Enter name and amount':`Got ${$$(x)} cash from ${ex?ex.name:who}`;
+}
+function placeBet(){const m=L.by[sheetSel.m],o=m.outs.find(x=>x.id===sheetSel.o),who=$('#s-who').value.trim(),x=SB.r2(+$('#s-amt').value||0);
+  if(!m||m.st!=='open'||!who||x<=0)return updSheet();
+  const ex=L.people[SB.norm(who)],name=ex?ex.name:who,id='b'+SB.uid();
+  write('bets/'+id,{id,who:name,m:m.id,o:o.id,amt:x,t:Date.now(),by:byMe()});closeSheet();
+  toast(`${name} · ${$$(x)} on ${o.label}`,()=>cancelBet(id,true));}
+function cancelBet(id,quick){const b=Object.values(overlay().bets).find(x=>x.id===id);if(!b||b.cancel)return;const run=()=>{write('bets/'+id,Object.assign({},b,{cancel:{t:Date.now(),by:byMe()}}));toast(`Cancelled. Hand ${b.who} back ${$$(b.amt)}.`)};
+  quick?run():confirmBox('Cancel this bet?',`Hand <b>${esc(b.who)}</b> back <b>${$$(b.amt)}</b> from the box. The bet stays in the ledger as refunded.`,'Cash handed back',run,true)}
+
+/* games */
+function vGames(){
+  if(!S.base.length)return`<div class="note">Draw the bracket in <b>Setup</b> first.</div>`;
+  const vs=m=>{const A=duo(m.a),B=duo(m.b);return`<div class="vs"><span style="--c:${tc(A&&A.team)}">${esc(A?A.name:'TBD')}</span> vs <span style="--c:${tc(B&&B.team)}">${esc(B?B.name:'TBD')}</span></div>`};
+  const title=m=>`${SB.roundName(m.r,MR)} · Game ${m.k+1}`;
+  const live=MS.filter(m=>m.st==='live'),ready=MS.filter(m=>m.st==='ready'),done=MS.filter(m=>m.st==='done').sort((a,b)=>b.t-a.t),wait=MS.filter(m=>m.st==='wait');
+  let h='';
+  h+=`<h2>On the table</h2>`+(live.length?live.map(m=>{const A=duo(m.a),B=duo(m.b),P=L.pool('m:'+m.id);return`<div class="gm hot"><div class="gh"><span>${title(m)}</span><span>pot ${$$(P.T)} · started ${hm(m.t)}</span></div>${vs(m)}<p class="mu" style="margin:0 0 8px;font-size:14px">When it's over, tap who won.</p><div class="row"><button class="btn go wb" style="--c:${tc(A.team)}" data-win="${m.id}|${m.a}">${esc(A.name)} won</button><button class="btn go wb" style="--c:${tc(B.team)}" data-win="${m.id}|${m.b}">${esc(B.name)} won</button></div><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-reopen="${m.id}">Not started yet, reopen betting</button></div></div>`}).join(''):`<p class="mu">Nothing on the table. Start the next game below.</p>`);
+  const lineRow=(mid,outs)=>{const ln=S.lines[mid]||{};return`<div class="g2" style="margin:4px 0 8px">${outs.map(o=>`<div class="fld" style="margin:0"><label>${esc(o.label)} opening odds</label><input data-ln="${esc(mid)}|${esc(o.id)}" inputmode="numeric" placeholder="+100" value="${ln[o.id]!=null?(ln[o.id]>0?'+':'')+ln[o.id]:''}"></div>`).join('')}</div><button class="btn sm" data-saveln="${esc(mid)}">Save opening odds</button>`};
+  if(ready.length)h+=`<h2>Up next</h2><p class="mu">Set the opening odds if you want, then start the game when they throw. Starting a game locks its betting.</p>`+ready.map(m=>{const mk=L.by['m:'+m.id];const P=L.pool(mk.id);return`<div class="gm"><div class="gh"><span>${title(m)}</span><span>pot ${$$(P.T)}</span></div>${vs(m)}${P.thin?lineRow(mk.id,mk.outs):''}<button class="btn big" style="margin-top:10px" data-start="${m.id}">Start game, lock bets</button></div>`}).join('');
+  const props=L.markets.filter(m=>m.kind==='prop'&&(m.st==='open'||m.st==='locked'));
+  if(props.length)h+=`<h2>Props</h2>`+props.map(m=>`<div class="gm"><div class="gh"><span>Prop</span><span>${m.st==='locked'?'locked':'betting open'} · pot ${$$(L.pool(m.id).T)}</span></div><div class="vs">${esc(m.title)}</div><div class="row">${m.st==='open'?`<button class="btn" data-plock="${m.id}">Lock betting</button>`:`<button class="btn ghost" data-popen="${m.id}">Reopen</button>`}<button class="btn go" data-psettle="${m.id}">Settle</button></div></div>`).join('');
+  if(done.length)h+=`<h2>Finished</h2>`+done.map(m=>{const w=duo(m.w);const can=SB.canUndo(MS,m);return`<div class="gm"><div class="gh"><span>${title(m)}</span><span>${hm(m.t)} · ${esc(m.by&&m.by.n||'')}</span></div>${vs(m)}<div class="row" style="align-items:center"><span style="flex:1;color:${tc(w.team)};font-weight:800">${esc(w.name)} won · +${SB.pts(S,MR,m.r)} ${esc(S.cfg[w.team].name)}</span>${can?`<button class="btn sm bad" data-undo="${m.id}">Undo</button>`:''}</div></div>`}).join('');
+  if(wait.length)h+=`<h2>Later</h2><p class="mu">Unlock when the games before them finish.</p>`+wait.map(m=>`<div class="gm dim"><div class="gh"><span>${title(m)}</span></div>${vs(m)}</div>`).join('');
+  return h;
+}
+function startGame(id){const m=MS.find(x=>x.id===id);if(!m||m.st!=='ready')return;needMe(()=>{write('res/m_'+id,{st:'live',a:m.a,b:m.b,t:Date.now(),by:byMe()});logIt(`Started ${duo(m.a).name} vs ${duo(m.b).name}`,'game');toast('Betting locked. Game on.')})}
+function reopenGame(id){const m=MS.find(x=>x.id===id);if(!m)return;write('res/m_'+id,{st:'ready',a:m.a,b:m.b,t:Date.now(),by:byMe()});logIt(`Reopened betting on ${duo(m.a).name} vs ${duo(m.b).name}`,'game')}
+function winGame(id,w){const m=MS.find(x=>x.id===id);if(!m||(m.st!=='live'&&m.st!=='ready'))return;const W=duo(w),Lo=duo(w===m.a?m.b:m.a),P=L.pool('m:'+id),q=P.p[w];
+  const winners=L.bets.filter(b=>b.m==='m:'+id&&b.st==='open'&&b.o===w).length;
+  needMe(()=>confirmBox(`${W.name} won?`,`${esc(W.name)} beat ${esc(Lo.name)}. ${esc(S.cfg[W.team].name)} get ${SB.pts(S,MR,m.r)} point${SB.pts(S,MR,m.r)===1?'':'s'}. ${q.bet>0?`${winners} winning bet${winners===1?'':'s'} split the ${$$(P.T)} pot.`:P.T>0?`Nobody bet on ${esc(W.name)}, so everyone on this game gets refunded.`:'No money on this game.'}`,`Yes, ${W.name} won`,()=>{write('res/m_'+id,{st:'done',w,a:m.a,b:m.b,t:Date.now(),by:byMe()});logIt(`${W.name} beat ${Lo.name}`,'result');toast(`${W.name} advance. Payouts are on Pay out.`)}))}
+function undoGame(id){const m=MS.find(x=>x.id===id);if(!m||!SB.canUndo(MS,m))return;const paidSince=PAYS.filter(p=>p.t>m.t).length;
+  confirmBox('Undo this result?',`The game goes back on the table and its bets go back to riding.${paidSince?` <b>${paidSince} payout${paidSince>1?'s were':' was'} made since this result.</b> If any of that was for this game, those people will show as overpaid on Pay out so you can get the cash back.`:''}`,'Undo result',()=>{write('res/m_'+id,{st:'live',a:m.a,b:m.b,t:Date.now(),by:byMe()});logIt(`Undid result of ${duo(m.a).name} vs ${duo(m.b).name}`,'undo')},true)}
+
+/* pay out */
+function whyLines(p){const bs=L.bets.filter(b=>SB.norm(b.who)===p.key&&(b.st==='won'||b.st==='void'));return bs.map(b=>{const m=L.by[b.m],o=m&&m.outs.find(x=>x.id===b.o);return`${b.st==='won'?'Won':'Refund'} ${$$(b.ret)} · ${$$(b.amt)} on ${esc(o?o.label:'?')}`}).join(' · ')+(p.paid?` · already paid ${$$(p.paid)}`:'')}
+function vPay(){const ps=Object.values(L.people),owe=ps.filter(p=>p.owed>0).sort((a,b)=>b.owed-a.owed),over=ps.filter(p=>p.owed<0);
+  let h=kpis();
+  if(over.length)h+=`<h2 class="dn">Get this back</h2><p class="mu">These people got more than they were owed, usually from a result that was undone.</p>`+over.map(p=>`<div class="py over"><span class="nm">${esc(p.name)}</span><span class="am n dn">${$$(-p.owed)}</span><span class="why">${whyLines(p)}</span><button class="btn" data-back="${esc(p.key)}">I got ${$$(-p.owed)} back from ${esc(p.name)}</button></div>`).join('');
+  h+=`<h2>Pay these people</h2><p class="mu">Hand over the cash, then tap the button.</p>`+(owe.length?owe.map(p=>`<div class="py"><span class="nm">${esc(p.name)}</span><span class="am n up">${$$(p.owed)}</span><span class="why">${whyLines(p)}</span><button class="btn go" data-pay="${esc(p.key)}">Paid ${esc(p.name)} ${$$(p.owed)}</button></div>`).join(''):`<p class="mu">Nobody is owed anything right now.</p>`);
+  h+=`<h2>Count the box</h2><p class="mu">Count the cash and type it in to check.</p><div class="fld"><input id="cnt" type="number" inputmode="decimal" placeholder="Cash you counted"></div><div id="cntr" class="mu"></div>`;
+  const all=ps.slice().sort((a,b)=>b.pl-a.pl);
+  if(all.length)h+=`<h2>Everyone</h2><div class="scr"><table class="tb"><thead><tr><th>Name</th><th class="r">Handed in</th><th class="r">Got back</th><th class="r">Riding</th><th class="r">Up / down</th></tr></thead><tbody>${all.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td class="r">${$$(p.in)}</td><td class="r">${$$(p.paid+p.refund)}</td><td class="r">${$$(p.risk)}</td><td class="r ${p.pl>0?'up':p.pl<0?'dn':''}">${sgn(p.pl)}</td></tr>`).join('')}</tbody></table></div>`;
+  return h}
+function payPerson(key,back){const p=L.people[key];if(!p)return;const amt=back?p.owed:p.owed;if(!back&&amt<=0)return;if(back&&amt>=0)return;
+  needMe(()=>confirmBox(back?`Got cash back?`:`Pay ${p.name}?`,back?`Mark that <b>${esc(p.name)}</b> returned <b>${$$(-amt)}</b> to the box.`:`Hand <b>${esc(p.name)}</b> <b>${$$(amt)}</b> from the box.`,back?`Yes, got ${$$(-amt)} back`:`Done, paid ${$$(amt)}`,()=>{const id='p'+SB.uid();write('pays/'+id,{id,key,name:p.name,amt,t:Date.now(),by:byMe()});toast(back?`Logged ${$$(-amt)} back from ${p.name}`:`Paid ${p.name} ${$$(amt)}`)}))}
+
+/* ledger */
+function events(){const ev=[];
+  L.bets.forEach(b=>{const m=L.by[b.m],o=m&&m.outs.find(x=>x.id===b.o);const what=`${o?o.label:'?'} · ${m?m.title:'old game'}`;
+    ev.push({t:b.t,type:'Bet',who:b.who,what,amt:b.amt,by:b.by&&b.by.n,id:b.id,st:b.st});
+    if(b.cancel)ev.push({t:b.cancel.t,type:'Refund',who:b.who,what:'Cancelled bet · '+what,amt:-b.amt,by:b.cancel.by&&b.cancel.by.n})});
+  PAYS.forEach(p=>ev.push({t:p.t,type:p.amt<0?'Got back':'Payout',who:p.name,what:p.amt<0?'Returned to the box':'Paid from the box',amt:-p.amt,by:p.by&&p.by.n}));
+  LOG.forEach(l=>ev.push({t:l.t,type:{result:'Result',undo:'Undo',game:'Game'}[l.kind]||'Setup',who:'',what:l.txt,amt:null,by:l.by&&l.by.n}));
+  ev.sort((a,b)=>a.t-b.t);let box=0;ev.forEach(e=>{if(e.amt!=null)box=SB.r2(box+e.amt);e.box=box});return ev}
+let lq='';
+function vLedger(){const ev=events(),q=SB.norm(lq);const rows=ev.filter(e=>!q||SB.norm(e.who+' '+e.what+' '+e.type+' '+(e.by||'')).includes(q)).reverse();
+  return kpis()+`<h2>Ledger</h2><p class="mu">Every bet, refund, payout and result, with the time and who entered it. Nothing is ever deleted.</p>
+  <div class="fld"><input id="lq" placeholder="Search a name" value="${esc(lq)}"></div><div class="row" style="margin-bottom:12px"><button class="btn sm" data-csv="dl">Download spreadsheet</button><button class="btn sm ghost" data-csv="copy">Copy</button></div>
+  <div class="scr"><table class="tb"><thead><tr><th>Time</th><th>What</th><th class="r">Cash</th><th class="r">Box</th></tr></thead><tbody>${rows.map(e=>`<tr><td style="white-space:nowrap">${hm(e.t)}<div class="by">${esc(e.by||'')}</div></td><td><b>${esc(e.type)}</b>${e.who?' · '+esc(e.who):''}<div class="by">${esc(e.what)}</div>${e.type==='Bet'&&e.st==='open'?`<button class="btn sm ghost" style="margin-top:6px" data-cancel="${esc(e.id)}">Cancel and refund</button>`:''}</td><td class="r ${e.amt>0?'up':e.amt<0?'dn':''}">${e.amt==null?'':sgn(e.amt)}</td><td class="r">${e.amt==null?'':$$(e.box)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">Nothing yet.</td></tr>'}</tbody></table></div>`}
+function csv(){const ev=events();const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+  return['time,type,who,what,cash,box_after,entered_by'].concat(ev.map(e=>[new Date(e.t).toLocaleString(),e.type,e.who,e.what,e.amt==null?'':e.amt,e.amt==null?'':e.box,e.by||''].map(q).join(','))).join('\n')}
+
+/* setup */
+function vMore(){const c=S.cfg,started=MS.some(m=>m.st==='live'||m.st==='done'),hasMatchBets=BETS.some(b=>b.m.startsWith('m:')&&!b.cancel);
+  const dl=t=>S.duos.filter(d=>d.team===t).map(d=>d.p.length?d.name+': '+d.p.join(' & '):d.name).join('\n');
+  const n=S.duos.length,byes=n<2?0:Math.pow(2,Math.ceil(Math.log2(n)))-n;
+  const tvUrl=PAGE==='app'?new URL('tv.html',location.href).href:'';
+  return`<h2>TV board</h2>${PAGE==='app'?`<p class="mu">Open this on the laptop plugged into the TV. Anyone can open it to watch. It can't change anything.</p><div class="note" style="word-break:break-all">${esc(tvUrl)}</div><a class="btn go big" style="display:grid;place-items:center;text-decoration:none" href="tv.html" target="_blank" rel="noopener">Open TV board</a>`:`<p class="mu">On the laptop plugged into the TV, open this same link and tap the button. Anyone you share the link with as a viewer only ever sees the TV board.</p><button class="btn go big" data-go="tv">Open TV board on this screen</button>`}
+  ${CFG?`<h2>Table PIN</h2><p class="mu">Helpers type this once to enter bets. Change it after the night so nobody can mess with the record.</p><div class="fld"><input id="np" inputmode="numeric" placeholder="New PIN, 4 to 8 digits" autocomplete="off"></div><button class="btn" data-setpin>Change PIN</button>`:''}
+  <h2>You</h2><p class="mu">Your name goes on everything you enter.</p><div class="row" style="align-items:center"><b style="flex:1;font-size:18px">${esc(me||'Not set')}</b><button class="btn sm" data-me>Change</button></div>
+  <h2>Teams</h2><p class="mu">One duo per line, like <i>Bod Party: Jayden Oh & Peter Eiswert</i>. Move a line to the other box to switch sides.</p>
+  ${started?'<div class="note">Games have started, so teams are locked.</div>':''}
+  <div class="g2"><div class="fld"><label for="f-da">${esc(c.A.name)} (${S.duos.filter(d=>d.team==='A').length})</label><textarea id="f-da" ${started?'disabled':''}>${esc(dl('A'))}</textarea></div><div class="fld"><label for="f-db">${esc(c.B.name)} (${S.duos.filter(d=>d.team==='B').length})</label><textarea id="f-db" ${started?'disabled':''}>${esc(dl('B'))}</textarea></div></div>
+  <div class="row"><button class="btn go" data-saveduos ${started?'disabled':''}>Save teams</button><button class="btn" data-shuf ${started||n<2?'disabled':''}>Shuffle sides</button></div>
+  <h2>Bracket</h2><p class="mu">${n} duos. ${byes?`${byes} duo${byes>1?'s get':' gets'} a bye into round two.`:'No byes needed.'} Round one pits ${esc(c.A.name)} against ${esc(c.B.name)} wherever it can. Wins are worth ${c.pts[0]} point early, ${c.pts[1]} in the semis and ${c.pts[2]} in the final.</p>
+  <button class="btn ${S.base.length?'':'go'} big" data-draw ${started||n<2?'disabled':''}>${S.base.length?'Redraw bracket':'Draw bracket'}</button>${hasMatchBets&&!started?'<p class="mu" style="font-size:13px">Redrawing refunds bets on the current games.</p>':''}
+  <h2>Prop bets</h2><p class="mu">Side bets anyone can make, like "Does the final go to overtime?"</p>
+  <div class="fld"><input id="pt" placeholder="Question"></div><div class="fld"><textarea id="po" style="min-height:90px" placeholder="Answers, one per line">Yes\nNo</textarea></div><button class="btn" data-addprop>Add prop</button>
+  ${S.props.length?`<div style="margin-top:12px">${S.props.map(p=>{const used=BETS.some(b=>b.m==='p:'+p.id&&!b.cancel);return`<div class="row" style="align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(p.title)}</span>${used?'<span class="mu" style="font-size:13px">has bets</span>':`<button class="btn sm bad" data-delprop="${p.id}">Remove</button>`}</div>`}).join('')}</div>`:''}
+  ${L.by.team.st==='open'&&L.pool('team').thin?`<h2>Night opening odds</h2><p class="mu">What the TV shows for who wins the night until both sides have money.</p><div class="g2">${L.by.team.outs.map(o=>`<div class="fld" style="margin:0"><label>${esc(o.label)}</label><input data-ln="team|${o.id}" inputmode="numeric" placeholder="+100" value="${(S.lines.team||{})[o.id]!=null?((S.lines.team[o.id]>0?'+':'')+S.lines.team[o.id]):''}"></div>`).join('')}</div><button class="btn sm" style="margin-top:8px" data-saveln="team">Save</button>`:''}
+  <h2>Futures</h2><p class="mu">Only if something goes wrong. Voiding refunds every bet on it.</p><div class="row">${['team','champ'].map(k=>{const m=L.by[k];if(!m||m.st==='settled')return'';return m.st==='void'?`<button class="btn" data-unvoid="${k}">Un-void ${esc(m.title)}</button>`:`<button class="btn bad" data-void="${k}">Void ${esc(m.title)}</button>`}).join('')}</div>
+  <h2>For helpers</h2><ol class="guide mu"><li>Get the cash in your hand first, then tap their pick on <b>Bets</b>, type their name, tap the amount and confirm.</li><li>Before a game starts, tap <b>Start game</b> on <b>Games</b>. That locks betting.</li><li>When it ends, tap who won and confirm.</li><li>On <b>Pay out</b>, hand people their cash and tap <b>Paid</b>. Only one person pays out at a time.</li><li>Made a mistake? Cancel a bet from <b>Ledger</b>, or undo a result on <b>Games</b>.</li><li>If the top says <b>not saved yet</b>, keep the page open. It retries until it saves.</li></ol>`}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('#sheet')||t.closest('#modal')||t.closest('#toast'))return;const d=t.dataset;
+  if(d.pin!==undefined)return tryPin();
+  if(d.setpin!==undefined){const v=$('#np').value.trim();if(!/^[0-9]{4,8}$/.test(v))return toast('PIN must be 4 to 8 digits');return db.rpc('die_set_pin',{p_old:PIN,p_new:v}).then(ok=>{if(ok){PIN=v;ls.set('die4-pin',v);$('#np').value='';toast('PIN changed. Tell your helpers.')}else toast('Could not change it')},e=>toast(e.message))}
+  if(d.saveln){const mid=d.saveln,ln={};let bad=false;document.querySelectorAll(`[data-ln^="${CSS.escape(mid)}|"]`).forEach(inp=>{const raw=inp.value.trim().replace('−','-');if(!raw)return;const v=/^even$/i.test(raw)?100:+raw;if(!isFinite(v)||Math.abs(v)<100)bad=true;else ln[inp.dataset.ln.split('|')[1]]=Math.round(v)});
+    if(bad)return toast('Odds look like +150 or −200 (at least 100 either way)');document.activeElement.blur();
+    const lines=Object.assign({},S.lines,{[mid]:ln});write('state/main',Object.assign({},S,{lines}));logIt('Set opening odds for '+L.by[mid].title);return toast('Opening odds saved')}
+  if(d.go)return go(d.go);
+  if(d.bet){const[a,b]=d.bet.split('|');return openSheet(a,b)}
+  if(d.start)return startGame(d.start);
+  if(d.reopen)return reopenGame(d.reopen);
+  if(d.win){const[a,b]=d.win.split('|');return winGame(a,b)}
+  if(d.undo)return undoGame(d.undo);
+  if(d.pay)return payPerson(d.pay,false);
+  if(d.back)return payPerson(d.back,true);
+  if(d.cancel)return cancelBet(d.cancel,false);
+  if(d.plock)return needMe(()=>{write('res/p_'+d.plock.slice(2),{st:'locked',t:Date.now(),by:byMe()})});
+  if(d.popen)return needMe(()=>{write('res/p_'+d.popen.slice(2),{st:'open',t:Date.now(),by:byMe()})});
+  if(d.psettle){const m=L.by[d.psettle];return modal(`<h3>Settle</h3><p>${esc(m.title)}</p><div style="display:grid;gap:8px">${m.outs.map(o=>`<button class="btn go big" data-w="${esc(o.id)}">${esc(o.label)}</button>`).join('')}<button class="btn bad" data-w="">Void and refund everyone</button><button class="btn ghost" data-x>Cancel</button></div>`,mm=>mm.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{mm.hidden=true;needMe(()=>{const w=b.dataset.w;write('res/p_'+m.id.slice(2),w?{st:'settled',w,t:Date.now(),by:byMe()}:{st:'void',t:Date.now(),by:byMe()});logIt(`Prop "${m.title}": ${w?m.outs.find(o=>o.id===w).label:'voided'}`,'result')})}))}
+  if(d.void)return confirmBox('Void it?','Every bet on it gets refunded.','Void',()=>{write('res/f_'+d.void,{st:'void',t:Date.now(),by:byMe()});logIt('Voided '+L.by[d.void].title,'undo')},true);
+  if(d.unvoid){write('res/f_'+d.unvoid,{st:'open',t:Date.now(),by:byMe()});return logIt('Un-voided '+L.by[d.unvoid].title)}
+  if(d.me!==undefined){me='';return needMe(()=>{})}
+  if(d.saveduos!==undefined){const a=SB.parseDuos($('#f-da').value,'A',S.duos),b=SB.parseDuos($('#f-db').value,'B',S.duos);document.activeElement.blur();
+    const ns=Object.assign({},S,{duos:a.concat(b)});const changed=JSON.stringify(S.duos.map(x=>[x.id,x.team]))!==JSON.stringify(ns.duos.map(x=>[x.id,x.team]));if(changed&&S.base.length){ns.base=[];ns.draw=''}
+    write('state/main',ns);logIt(`Saved ${ns.duos.length} duos`);return toast(changed&&S.base.length?'Teams saved. Draw the bracket again.':'Teams saved')}
+  if(d.shuf!==undefined)return confirmBox('Shuffle sides?','Every duo gets a random side, split evenly. The bracket is cleared.','Shuffle',()=>{const ds=SB.shuffle(S.duos).map((x,i)=>Object.assign({},x,{team:i%2?'B':'A'}));write('state/main',Object.assign({},S,{duos:ds,base:[],draw:''}));logIt('Shuffled sides')});
+  if(d.draw!==undefined){const run=()=>{const draw='g'+SB.uid().slice(-5);write('state/main',Object.assign({},S,{draw,base:SB.buildBracket(S.duos,draw)}));logIt('Drew the bracket');toast('Bracket drawn');go('games')};
+    return S.base.length?confirmBox('Redraw the bracket?','New matchups. Bets on the current games get refunded.','Redraw',run,true):run()}
+  if(d.addprop!==undefined){const tt=$('#pt').value.trim(),os=$('#po').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!tt||os.length<2)return toast('Needs a question and at least two answers');
+    const p={id:SB.uid(),title:tt,outs:os.map(l=>({id:SB.uid(),label:l}))};write('state/main',Object.assign({},S,{props:S.props.concat([p])}));logIt('Added prop: '+tt);$('#pt').value='';return toast('Prop is open for bets')}
+  if(d.delprop)return write('state/main',Object.assign({},S,{props:S.props.filter(p=>p.id!==d.delprop)}));
+  if(d.csv){const text=csv(),name='die-night-ledger.csv';
+    if(d.csv==='copy')return navigator.clipboard.writeText(text).then(()=>toast('Ledger copied'),()=>toast('Copy blocked here'));
+    return(async()=>{try{const dl=await window.claude.use('downloads');if(!dl)throw 0;await dl.save({filename:name,data:text});toast('Saved '+name)}catch(e){navigator.clipboard.writeText(text).then(()=>toast('Download blocked, so the ledger was copied instead'),()=>toast('Download blocked here'))}})()}
+  if(d.fs!==undefined){const el=document.documentElement;return(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen is blocked here. Open the page in its own browser tab.'))}
+});
+document.addEventListener('input',e=>{if(e.target.id==='lq'){lq=e.target.value;const pos=e.target.selectionStart;pend=false;lastHTML=opsShell();$('#root').innerHTML=lastHTML;const i=$('#lq');i.focus();i.setSelectionRange(pos,pos);status()}
+  if(e.target.id==='cnt'){const v=+e.target.value;const d=SB.r2(v-L.cash.box);$('#cntr').innerHTML=!e.target.value?'':Math.abs(d)<0.01?'<b class="up">Matches. The box is right.</b>':d>0?`<b>${$$(d)} extra</b> in the box. Usually a bet someone forgot to enter.`:`<b class="dn">${$$(-d)} short.</b> Check the Ledger for a payout that wasn't logged, or cash that went missing.`}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').hidden=true;closeSheet()}if(e.key==='Enter'&&e.target.id==='pin')tryPin()});
+
+/* ---------- start ---------- */
+recompute();render();
+(async()=>{
+  if(CFG){db=SupaDB(CFG);mode='live';admin=false;
+    if(PAGE!=='tv'&&PIN){try{pinOK=!!(await db.rpc('die_check',{p_pin:PIN}))}catch(e){pinOK=true}}admin=pinOK;}
+  else{const c=window.claude;let user=null,real=null;
+    if(c&&c.use){try{[real,user]=await Promise.all([c.use('db'),c.use('user')])}catch(e){real=null}}
+    if(user){try{admin=!!((await user.isOwner())||(await user.canEdit()));uidMe=(await user.id())||''}catch(e){admin=false}}
+    db=real||LocalDB;mode=real?'live':'local';if(!real)admin=PAGE!=='tv';pinOK=true}
+  const save=()=>ls.set(K.cache,D);
+  const onErr=e=>{lastErr=(e&&e.message)||'sync error';status()};
+  db.doc('state/main').onSnapshot(s=>{const v=one(s);if(JSON.stringify(v)===JSON.stringify(D.state))return;D.state=v;save();recompute();render()},onErr);
+  ['res','bets','pays','log'].forEach(k=>db.collection(k).onSnapshot(s=>{const v=many(s);if(JSON.stringify(v)===JSON.stringify(D[k]))return;D[k]=v;save();recompute();render()},onErr));
+  recompute();render();flush();
+})();
+}
+
+</script>
+</body></html>
