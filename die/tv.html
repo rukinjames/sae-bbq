@@ -483,7 +483,7 @@ function vTV(){
   rows+=finals.map(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);return`<div class="fin"><b>Final</b> <span style="color:${tc(w.team)}">${esc(w.name)}</span> beat ${esc(l.name)}</div>`}).join('');
   const team=L.by.team,champ=L.by.champ;
   const night=`<div class="obp"><div class="obl">Who wins the night</div>${team.outs.map(o=>{const x=odds(team,o);return`<div class="nr" style="--c:${tc(o.team)}"><span>${esc(o.label)}${team.win===o.id?' · won':''}</span>${flap('t'+o.id,team.st==='void'?'OFF':fmtAO(x.v))}</div>`}).join('')}<div class="obn">${team.st==='open'?'Betting open':team.st==='locked'?'Locked':''}</div></div>`;
-  let ch='';if(champ){const P=L.pool('champ');const list=champ.outs.map(o=>({o,x:odds(champ,o)})).sort((p,q)=>(P.p[q.o.id].bet-P.p[p.o.id].bet)||p.o.label.localeCompare(q.o.label)).slice(0,6);
+  let ch='';if(champ){const P=L.pool('champ');const list=champ.outs.map(o=>({o,x:odds(champ,o)})).sort((p,q)=>{const ip=x=>x.v==null?0:x.v<0?-x.v/(100-x.v):100/(x.v+100);return ip(q.x)-ip(p.x)||p.o.label.localeCompare(q.o.label)}).slice(0,6);
     ch=`<div class="obp"><div class="obl">Champion</div>${list.map(({o,x})=>`<div class="cr" style="--c:${tc(o.team)}"><span>${esc(o.label)}</span><b>${champ.win===o.id?'WON':fmtAO(x.v)}</b></div>`).join('')}<div class="obn">${champ.st==='open'?'Betting open':champ.st==='locked'?'Locked':''}</div></div>`}
   h+=`<main class="obb"><section class="obg"><div class="obl">Game odds</div>${rows}</section><aside class="oba">${night}${ch}</aside></main>
   <footer class="obf">Bet at the table · cash only · no cashing out · odds move with every bet, and your payout uses the odds when betting locks</footer>`;
