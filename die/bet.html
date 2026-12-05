@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#110c1b">
 <title>Die Night · Bet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@700;800;900&family=EB+Garamond:wght@600;700&display=swap" rel="stylesheet">
@@ -181,6 +181,8 @@ body.ops{padding-bottom:40px}
 .obf{text-align:center;font-size:2vh;color:var(--mute);border-top:2px solid var(--line);padding-top:1.2vh}
 .gr.tt{padding:.65vh 1.2vw}.gr.tt .os2 .fl{font-size:4.1vh}.gr.tt .os2 .nm{font-size:2.85vh}.gr.tt .os2 .pp{font-size:1.5vh;margin-top:.2vh}.obg{gap:.75vh}
 body.tvm .tvc{top:auto;bottom:1.2vh;left:1.2vw;transform:none}
+body.nocur,body.nocur *{cursor:none!important}
+.fsh{position:fixed;top:1.2vh;left:50%;transform:translateX(-50%);z-index:9;background:var(--gold);color:#1a1206;font-weight:800;font-size:1.8vh;padding:.7vh 1.4vw;border-radius:99px;box-shadow:0 1vh 3vh rgba(0,0,0,.5);animation:blink 2.4s infinite}
 .gk{font-family:var(--gk);font-weight:700;color:var(--gold);letter-spacing:.08em;text-transform:none;margin-right:.25em}.obm .gk{font-size:1.12em}
 </style>
 <div id="root"></div>
@@ -636,7 +638,7 @@ function vTV(){const sc=SB.score(S,MS),A=S.cfg.A,B=S.cfg.B,team=L.by.team;
     <div class="obm"><div class="wm">${wm()}</div><div class="stl">${esc(lead)}</div></div>
     <div class="obs r" style="--c:var(--B)"><span class="flaps">${digits(sc.B,'sb','var(--B)')}</span><div style="text-align:right"><span class="obt">${esc(B.name)}</span><span class="nod">${esc(nightOdds('B'))}</span></div></div></header>
     ${bracketHTML()}
-    <div class="tvc"><button data-fs>Full screen</button></div>${netErr?'<div class="tvc" style="opacity:1;left:auto;right:1vw"><button>Reconnecting…</button></div>':''}</div>`}
+    <div id="fsh" class="fsh">Click anywhere for full screen</div>${netErr?'<div class="tvc" style="opacity:1;left:auto;right:1vw"><button>Reconnecting…</button></div>':''}</div>`}
 function fitIn(root){
   root.querySelectorAll('.fit1').forEach(el=>{el.style.fontSize='';el.style.whiteSpace='nowrap';let fs=parseFloat(getComputedStyle(el).fontSize);const min=fs*.6;let i=0;
     while(el.scrollWidth>el.clientWidth+1&&fs>min&&i++<25){fs*=.95;el.style.fontSize=fs+'px'}
@@ -694,7 +696,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
   if(d.addprop!==undefined){const tt=$('#pt').value.trim(),os=$('#po').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!tt||os.length<2)return toast('Needs a question and at least two answers');
     const p={id:SB.uid(),title:tt,outs:os.map(l=>({id:SB.uid(),label:l}))};write('state/main',Object.assign({},S,{props:S.props.concat([p])}));logIt('Added prop: '+tt);$('#pt').value='';return toast('Prop is open for bets')}
 });
-document.addEventListener('click',e=>{if(e.target.closest('[data-fs]')){const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen is blocked here'))}});
+/* TV: any click or key goes full screen, which hides the browser's tabs and address bar. Safari needs the webkit version. */
+const inFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function enterFS(){if(inFS())return;const el=document.documentElement;try{const p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{if(PAGE==='tv'||e.target.closest('[data-fs]'))enterFS()});
+if(PAGE==='tv'){document.addEventListener('keydown',enterFS);
+  let idle;const wake=()=>{document.body.classList.remove('nocur');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('nocur'),2500)};addEventListener('mousemove',wake);wake();
+  const hint=()=>{const h=$('#fsh');if(h)h.hidden=inFS()};document.addEventListener('fullscreenchange',hint);document.addEventListener('webkitfullscreenchange',hint);setInterval(hint,1000)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').hidden=true;closeSheet()}if(e.key==='Enter'&&e.target.id==='pin')tryPin();if(e.key==='Enter'&&e.target.id==='nm-in')$('[data-iamtyped]').click()});
 
 /* ---------- start ---------- */
