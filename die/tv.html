@@ -352,7 +352,9 @@ const SupaDB=cfg=>{let docs={},since=null,ok=false;const subs=[];
   const fire=s=>{if(!ok)return;if(s.k==='doc')s.cb(docs[s.p]===undefined?null:docs[s.p]);else{const pre=s.p+'/',m={};Object.keys(docs).forEach(k=>{if(k.startsWith(pre))m[k.slice(pre.length)]=docs[k]});s.cb(m)}};
   let n=0;
   async function pull(){const full=!ok||n++%20===0;const rows=await rpc('die_since',{p_since:full?null:since});let ch=!ok;
-    for(const r of rows){if(JSON.stringify(docs[r.path])!==JSON.stringify(r.data)){docs[r.path]=r.data;ch=true}if(!since||r.updated_at>since)since=r.updated_at}
+    const seen={};
+    for(const r of rows){seen[r.path]=1;if(JSON.stringify(docs[r.path])!==JSON.stringify(r.data)){docs[r.path]=r.data;ch=true}if(!since||r.updated_at>since)since=r.updated_at}
+    if(full)for(const k in docs)if(!seen[k]){delete docs[k];ch=true}
     ok=true;if(ch)subs.forEach(fire)}
   (async function loop(){try{await pull();if(netErr){netErr='';render()}}catch(e){if(!netErr){netErr=e.message||'offline';render()}}setTimeout(loop,netErr?3000:1500)})();
   return{rpc,put:async(p,d)=>{await rpc('die_put',{p_pin:PIN,p_path:p,p_data:d});docs[p]=d},
