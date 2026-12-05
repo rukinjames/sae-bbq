@@ -600,7 +600,7 @@ function vMore(){const c=S.cfg,started=MS.some(m=>m.st==='live'||m.st==='done');
 let lastTick='';
 function ticker(){const ev=[];
   L.bets.filter(b=>b.st!=='cancelled').forEach(b=>{const m=L.by[b.m],o=m&&m.outs.find(x=>x.id===b.o);if(!o)return;ev.push({t:b.t,h:`<span class="it" style="--c:${tc(o.team)}"><i></i><b>${esc(b.who)}</b><em>${$$(b.amt)}</em> on ${esc(o.label)}</span>`})});
-  MS.filter(m=>m.st==='done').forEach(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);if(w&&l)ev.push({t:m.t,h:`<span class="it" style="--c:${tc(w.team)}"><i></i><b>Final</b> ${esc(w.name)} beat ${esc(l.name)}</span>`})});
+  MS.filter(m=>m.st==='done').forEach(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);if(w&&l)ev.push({t:m.t,h:`<span class="it" style="--c:${tc(w.team)}"><i></i><b>Result</b> ${esc(w.name)} beat ${esc(l.name)}</span>`})});
   ev.sort((a,b)=>b.t-a.t);
   const body=(ev.length?'':`<span class="it" style="--c:var(--gold)"><i></i>No bets yet · scan the code to bet</span>`)+ev.slice(0,24).map(e=>e.h).join('');
   if(body===lastTick)return;lastTick=body;$('#tick').innerHTML=`<div class="run">${body}${body}${body}${body}</div>`}
