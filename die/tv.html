@@ -606,7 +606,8 @@ function ticker(){const ev=[];
   L.bets.filter(b=>b.st!=='cancelled').forEach(b=>{const m=L.by[b.m],o=m&&m.outs.find(x=>x.id===b.o);if(!o)return;ev.push({t:b.t,h:`<span class="it" style="--c:${tc(o.team)}"><i></i><b>${esc(b.who)}</b><em>${$$(b.amt)}</em> on ${esc(o.label)}</span>`})});
   MS.filter(m=>m.st==='done').forEach(m=>{const w=duo(m.w),l=duo(m.w===m.a?m.b:m.a);if(w&&l)ev.push({t:m.t,h:`<span class="it" style="--c:${tc(w.team)}"><i></i><b>Result</b> ${esc(w.name)} beat ${esc(l.name)}</span>`})});
   ev.sort((a,b)=>b.t-a.t);
-  const body=(ev.length?'':`<span class="it" style="--c:var(--gold)"><i></i>No bets yet · scan the code to bet</span>`)+ev.slice(0,24).map(e=>e.h).join('');
+  const side=L.markets.filter(m=>m.kind==='prop'&&(m.st==='open'||m.st==='locked'||m.st==='settled')).map(m=>`<span class="it" style="--c:var(--gold)"><i></i><b>${m.st==='settled'?'Side game result':m.st==='locked'?'Side game · live':'Side game · bet now'}</b>${m.outs.map(o=>`${esc(o.label)} ${m.st==='settled'?(m.win===o.id?'won':''):'<em>'+fmtAO(odds(m,o).v)+'</em>'}`).join(' vs ')}</span>`).join('');
+  const body=side+(ev.length||side?'':`<span class="it" style="--c:var(--gold)"><i></i>No bets yet · scan the code to bet</span>`)+ev.slice(0,24).map(e=>e.h).join('');
   if(body===lastTick)return;lastTick=body;$('#tick').innerHTML=`<div class="run">${body}${body}${body}${body}</div>`}
 function boxHTML(m){const mk=L.by['m:'+m.id];const tag=gameTag(m);
   const row=(id,feed)=>{const d=duo(id);
